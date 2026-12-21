@@ -41,7 +41,15 @@ export class AppLayoutComponent {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
 
-  protected readonly menu = MENU;
+  // without the links this user's roles don't allow
+  protected readonly menu = computed(() =>
+    MENU.map((section) => ({
+      ...section,
+      items: section.items.filter(
+        (item) => isGroup(item) || !item.role || this.auth.roles().includes(item.role),
+      ),
+    })),
+  );
   protected readonly isGroup = isGroup;
 
   // desktop: icon-only rail, remembered between visits
@@ -64,7 +72,7 @@ export class AppLayoutComponent {
   );
 
   constructor() {
-    // TODO step 1: load the user with auth.me()
+    this.auth.me().pipe(takeUntilDestroyed()).subscribe();
 
     effect(() => {
       try {
@@ -139,12 +147,12 @@ export class AppLayoutComponent {
   }
 
   protected logout(): void {
-    // TODO step 3: auth.logout()
+    this.auth.logout();
     this.router.navigate(['/auth/login']);
   }
 
   private openActiveGroup(): void {
-    for (const section of this.menu) {
+    for (const section of this.menu()) {
       for (const item of section.items) {
         if (isGroup(item) && this.isGroupActive(item)) {
           this.openGroups.update((open) => new Set(open).add(item.label));

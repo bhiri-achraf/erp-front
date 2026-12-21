@@ -1,3 +1,4 @@
+import { UserRole } from '../core/auth/auth.models';
 import { IconName } from '../shared/icon/icon.component';
 
 // One entry of the sidebar: a link, or a group that opens to show its links.
@@ -5,6 +6,7 @@ export interface MenuLink {
   label: string;
   icon: IconName;
   path: string;
+  role?: UserRole; // shown only to this role
 }
 
 export interface MenuGroup {
@@ -106,7 +108,7 @@ export const MENU: MenuSection[] = [
           { label: 'Departments', path: '/departments' },
         ],
       },
-      { label: 'Users', icon: 'shield', path: '/users' },
+      { label: 'Users', icon: 'shield', path: '/users', role: 'ADMIN' },
     ],
   },
 ];

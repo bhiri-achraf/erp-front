@@ -1,0 +1,83 @@
+<app-page-header
+  title="Create user"
+  description="Give the email and password to the person yourself: no email is sent."
+  [crumbs]="[{ label: 'Users', link: '/users' }, { label: 'Create user' }]"
+/>
+
+<form
+  [formGroup]="form"
+  (ngSubmit)="submit()"
+  class="card flex max-w-2xl flex-col gap-5 p-5 sm:p-6"
+  novalidate
+>
+  <div class="flex flex-col gap-1.5">
+    <label for="fullName" class="field-label">Full name</label>
+    <input
+      id="fullName"
+      type="text"
+      formControlName="fullName"
+      autocomplete="off"
+      class="field-input"
+      [attr.aria-invalid]="invalid('fullName') || null"
+      aria-describedby="fullName-error"
+    />
+    @if (invalid('fullName')) {
+      <p id="fullName-error" class="field-error">Enter a name (150 characters at most).</p>
+    }
+  </div>
+
+  <div class="flex flex-col gap-1.5">
+    <label for="email" class="field-label">Email</label>
+    <input
+      id="email"
+      type="email"
+      formControlName="email"
+      autocomplete="off"
+      class="field-input"
+      [attr.aria-invalid]="invalid('email') || null"
+      aria-describedby="email-error"
+    />
+    @if (invalid('email')) {
+      <p id="email-error" class="field-error">Enter a valid email address.</p>
+    }
+  </div>
+
+  <div class="flex flex-col gap-1.5">
+    <label for="password" class="field-label">Password</label>
+    <input
+      id="password"
+      type="password"
+      formControlName="password"
+      autocomplete="new-password"
+      class="field-input"
+      [attr.aria-invalid]="invalid('password') || null"
+      aria-describedby="password-help"
+    />
+    @if (form.controls.password.hasError('tooLong')) {
+      <p id="password-help" class="field-error">This password is too long.</p>
+    } @else if (invalid('password')) {
+      <p id="password-help" class="field-error">Use at least 8 characters.</p>
+    } @else {
+      <p id="password-help" class="field-hint">At least 8 characters.</p>
+    }
+  </div>
+
+  <fieldset class="flex flex-col gap-2" aria-describedby="roles-error">
+    <legend class="field-label mb-2">Roles</legend>
+    <app-role-picker [value]="form.controls.roles.value" (valueChange)="setRoles($event)" />
+    @if (invalid('roles')) {
+      <p id="roles-error" class="field-error">Choose at least one role.</p>
+    }
+  </fieldset>
+
+  @if (error()) {
+    <p class="alert-error" role="alert">{{ error() }}</p>
+  }
+
+  <div class="flex flex-row justify-end gap-2">
+    <a routerLink="/users" class="btn-secondary">Cancel</a>
+    <button type="submit" class="btn-dark" [disabled]="saving()">
+      {{ saving() ? 'Creating…' : 'Create user' }}
+    </button>
+  </div>
+</form>

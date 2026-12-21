@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { authGuard, guestGuard, roleGuard } from './core/auth/auth.guards';
 import { AppLayoutComponent } from './layout/app-layout.component';
 import { AuthLayoutComponent } from './layout/auth-layout.component';
 
@@ -6,6 +7,7 @@ export const routes: Routes = [
   {
     path: 'auth',
     component: AuthLayoutComponent,
+    canActivate: [guestGuard],
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'login' },
       {
@@ -16,9 +18,9 @@ export const routes: Routes = [
     ],
   },
   {
-    // TODO step 4: canActivate: [authGuard]
     path: '',
     component: AppLayoutComponent,
+    canActivate: [authGuard],
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
       {
@@ -158,8 +160,16 @@ export const routes: Routes = [
       {
         path: 'users',
         title: 'Users · ERP',
+        canActivate: [roleGuard('ADMIN')],
         loadComponent: () =>
           import('./features/users/user-list/user-list.component').then((m) => m.UserListComponent),
+      },
+      {
+        path: 'users/new',
+        title: 'Create user · ERP',
+        canActivate: [roleGuard('ADMIN')],
+        loadComponent: () =>
+          import('./features/users/user-form/user-form.component').then((m) => m.UserFormComponent),
       },
     ],
   },

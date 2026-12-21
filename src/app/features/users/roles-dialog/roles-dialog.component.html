@@ -1,0 +1,42 @@
+<dialog
+  #dialog
+  class="card m-auto w-[calc(100%-2rem)] max-w-xl p-5 backdrop:bg-ink/40 sm:p-6"
+  aria-labelledby="roles-title"
+  (close)="closed.emit()"
+>
+  <div class="flex flex-col gap-5">
+    <div class="flex flex-col gap-1">
+      <h2 id="roles-title" class="text-lg font-semibold text-stone-900">
+        Roles of {{ user().fullName }}
+      </h2>
+      <p class="text-sm text-stone-500">
+        @if (isMe()) {
+          You cannot remove your own admin role.
+        } @else {
+          If they are logged in now, it can take up to 15 minutes to apply.
+        }
+      </p>
+    </div>
+
+    <app-role-picker [(value)]="roles" [lockAdmin]="isMe()" />
+
+    @if (!roles().length) {
+      <p class="field-error" role="alert">Choose at least one role.</p>
+    }
+    @if (error()) {
+      <p class="alert-error" role="alert">{{ error() }}</p>
+    }
+
+    <div class="flex flex-row justify-end gap-2">
+      <button type="button" class="btn-secondary" (click)="close()">Cancel</button>
+      <button
+        type="button"
+        class="btn-dark"
+        [disabled]="saving() || !roles().length"
+        (click)="save()"
+      >
+        {{ saving() ? 'Saving…' : 'Save roles' }}
+      </button>
+    </div>
+  </div>
+</dialog>

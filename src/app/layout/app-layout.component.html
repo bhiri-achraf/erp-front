@@ -53,7 +53,7 @@
     </div>
 
     <nav class="flex flex-1 flex-col gap-6 overflow-y-auto px-3 py-4">
-      @for (section of menu; track section.title) {
+      @for (section of menu(); track section.title) {
         <div class="flex flex-col gap-1">
           <p
             class="px-3 pb-1 text-[11px] font-semibold tracking-[0.14em] text-stone-400 uppercase lg:group-data-[collapsed=true]/shell:sr-only"

@@ -1,0 +1,67 @@
+<app-page-header title="Users" description="Who can log in, and their roles.">
+  <a routerLink="/users/new" class="btn-dark">
+    <app-icon name="plus" class="size-4" /> Create user
+  </a>
+</app-page-header>
+
+@if (notice()) {
+  <p class="alert-success" role="status">{{ notice() }}</p>
+}
+
+<app-data-table [state]="table" [columns]="columns" emptyText="No users yet.">
+  <ng-template appCell="fullName" [appCellOf]="table" let-user>
+    <span class="font-medium text-stone-900">{{ user.fullName }}</span>
+    @if (user.id === me()?.id) {
+      <span class="text-xs text-stone-500"> (you)</span>
+    }
+    <!-- on a phone the email column is hidden, so it goes under the name -->
+    <span class="block text-xs break-all text-stone-500 md:hidden">{{ user.email }}</span>
+  </ng-template>
+
+  <ng-template appCell="email" [appCellOf]="table" let-user>{{ user.email }}</ng-template>
+
+  <ng-template appCell="roles" [appCellOf]="table" let-user>
+    <div class="flex flex-row flex-wrap gap-1">
+      @for (role of user.roles; track role) {
+        <span
+          class="badge"
+          [class.badge-brand]="role === 'ADMIN'"
+          [class.badge-stone]="role !== 'ADMIN'"
+          >{{ roleLabel(role) }}</span
+        >
+      }
+    </div>
+  </ng-template>
+
+  <ng-template appCell="active" [appCellOf]="table" let-user>
+    @if (user.active) {
+      <span class="badge badge-green">Active</span>
+    } @else {
+      <span class="badge badge-stone">Off</span>
+    }
+  </ng-template>
+
+  <ng-template appCell="lastLoginAt" [appCellOf]="table" let-user>
+    {{ user.lastLoginAt ? (user.lastLoginAt | date: 'd MMM y, HH:mm') : 'Never' }}
+  </ng-template>
+
+  <ng-template appCell="actions" [appCellOf]="table" let-user>
+    <button
+      type="button"
+      class="link whitespace-nowrap"
+      [attr.aria-label]="'Change roles of ' + user.fullName"
+      (click)="edit(user)"
+    >
+      Change roles
+    </button>
+  </ng-template>
+</app-data-table>
+
+@if (editing(); as user) {
+  <app-roles-dialog
+    [user]="user"
+    [isMe]="user.id === me()?.id"
+    (saved)="rolesSaved($event)"
+    (closed)="editing.set(null)"
+  />
+}
