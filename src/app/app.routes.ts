@@ -1,0 +1,167 @@
+import { Routes } from '@angular/router';
+import { AppLayoutComponent } from './layout/app-layout.component';
+import { AuthLayoutComponent } from './layout/auth-layout.component';
+
+export const routes: Routes = [
+  {
+    path: 'auth',
+    component: AuthLayoutComponent,
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: 'login' },
+      {
+        path: 'login',
+        title: 'Log in · ERP',
+        loadComponent: () => import('./auth/login/login.component').then((m) => m.LoginComponent),
+      },
+    ],
+  },
+  {
+    // TODO step 4: canActivate: [authGuard]
+    path: '',
+    component: AppLayoutComponent,
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
+      {
+        path: 'dashboard',
+        title: 'Dashboard · ERP',
+        loadComponent: () =>
+          import('./features/dashboard/dashboard.component').then((m) => m.DashboardComponent),
+      },
+      {
+        path: 'purchase-orders',
+        title: 'Purchase orders · ERP',
+        loadComponent: () =>
+          import('./features/purchasing/purchase-order-list/purchase-order-list.component').then(
+            (m) => m.PurchaseOrderListComponent,
+          ),
+      },
+      {
+        path: 'goods-receipts',
+        title: 'Goods receipts · ERP',
+        loadComponent: () =>
+          import('./features/purchasing/goods-receipt-list/goods-receipt-list.component').then(
+            (m) => m.GoodsReceiptListComponent,
+          ),
+      },
+      {
+        path: 'sales-orders',
+        title: 'Sales orders · ERP',
+        loadComponent: () =>
+          import('./features/sales/sales-order-list/sales-order-list.component').then(
+            (m) => m.SalesOrderListComponent,
+          ),
+      },
+      {
+        path: 'deliveries',
+        title: 'Deliveries · ERP',
+        loadComponent: () =>
+          import('./features/sales/delivery-list/delivery-list.component').then(
+            (m) => m.DeliveryListComponent,
+          ),
+      },
+      {
+        path: 'stock-levels',
+        title: 'Stock levels · ERP',
+        loadComponent: () =>
+          import('./features/inventory/stock-level-list/stock-level-list.component').then(
+            (m) => m.StockLevelListComponent,
+          ),
+      },
+      {
+        path: 'stock-movements',
+        title: 'Stock movements · ERP',
+        loadComponent: () =>
+          import('./features/inventory/stock-movement-list/stock-movement-list.component').then(
+            (m) => m.StockMovementListComponent,
+          ),
+      },
+      {
+        path: 'warehouses',
+        title: 'Warehouses · ERP',
+        loadComponent: () =>
+          import('./features/inventory/warehouse-list/warehouse-list.component').then(
+            (m) => m.WarehouseListComponent,
+          ),
+      },
+      {
+        path: 'invoices',
+        title: 'Invoices · ERP',
+        loadComponent: () =>
+          import('./features/invoicing/invoice-list/invoice-list.component').then(
+            (m) => m.InvoiceListComponent,
+          ),
+      },
+      {
+        path: 'payments',
+        title: 'Payments · ERP',
+        loadComponent: () =>
+          import('./features/invoicing/payment-list/payment-list.component').then(
+            (m) => m.PaymentListComponent,
+          ),
+      },
+      {
+        path: 'journal-entries',
+        title: 'Journal entries · ERP',
+        loadComponent: () =>
+          import('./features/accounting/journal-entry-list/journal-entry-list.component').then(
+            (m) => m.JournalEntryListComponent,
+          ),
+      },
+      {
+        path: 'accounts',
+        title: 'Chart of accounts · ERP',
+        loadComponent: () =>
+          import('./features/accounting/account-list/account-list.component').then(
+            (m) => m.AccountListComponent,
+          ),
+      },
+      {
+        path: 'products',
+        title: 'Products · ERP',
+        loadComponent: () =>
+          import('./features/catalog/product-list/product-list.component').then(
+            (m) => m.ProductListComponent,
+          ),
+      },
+      {
+        path: 'product-categories',
+        title: 'Product categories · ERP',
+        loadComponent: () =>
+          import('./features/catalog/product-category-list/product-category-list.component').then(
+            (m) => m.ProductCategoryListComponent,
+          ),
+      },
+      {
+        path: 'partners',
+        title: 'Partners · ERP',
+        loadComponent: () =>
+          import('./features/partners/partner-list/partner-list.component').then(
+            (m) => m.PartnerListComponent,
+          ),
+      },
+      {
+        path: 'employees',
+        title: 'Employees · ERP',
+        loadComponent: () =>
+          import('./features/hr/employee-list/employee-list.component').then(
+            (m) => m.EmployeeListComponent,
+          ),
+      },
+      {
+        path: 'departments',
+        title: 'Departments · ERP',
+        loadComponent: () =>
+          import('./features/hr/department-list/department-list.component').then(
+            (m) => m.DepartmentListComponent,
+          ),
+      },
+      {
+        path: 'users',
+        title: 'Users · ERP',
+        loadComponent: () =>
+          import('./features/users/user-list/user-list.component').then((m) => m.UserListComponent),
+      },
+    ],
+  },
+  { path: '**', redirectTo: '' },
+];
