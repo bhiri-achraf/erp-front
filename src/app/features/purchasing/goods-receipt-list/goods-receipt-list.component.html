@@ -1,0 +1,40 @@
+<app-page-header
+  title="Goods receipts"
+  description="What really arrived. To receive goods, open a confirmed purchase order."
+>
+  <a routerLink="/purchase-orders" class="btn-secondary">Purchase orders</a>
+</app-page-header>
+
+<app-data-table [state]="table" [columns]="columns" emptyText="No goods receipts yet.">
+  <ng-template appCell="number" [appCellOf]="table" let-receipt>
+    <a [routerLink]="['/goods-receipts', receipt.id]" class="link whitespace-nowrap">{{
+      receipt.number
+    }}</a>
+    <!-- the supplier column is hidden on a phone -->
+    <span class="block text-xs text-stone-500 sm:hidden">{{ receipt.supplierName }}</span>
+  </ng-template>
+
+  <ng-template appCell="orderNumber" [appCellOf]="table" let-receipt>
+    <a
+      [routerLink]="['/purchase-orders', receipt.purchaseOrderId]"
+      class="link whitespace-nowrap"
+      >{{ receipt.orderNumber }}</a
+    >
+  </ng-template>
+
+  <ng-template appCell="supplierName" [appCellOf]="table" let-receipt>{{
+    receipt.supplierName
+  }}</ng-template>
+
+  <ng-template appCell="warehouseName" [appCellOf]="table" let-receipt>{{
+    receipt.warehouseName
+  }}</ng-template>
+
+  <ng-template appCell="receiptDate" [appCellOf]="table" let-receipt>
+    <span class="whitespace-nowrap">{{ receipt.receiptDate | date: 'd MMM y' }}</span>
+  </ng-template>
+
+  <ng-template appCell="createdBy" [appCellOf]="table" let-receipt>{{
+    receipt.createdBy
+  }}</ng-template>
+</app-data-table>

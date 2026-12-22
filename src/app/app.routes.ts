@@ -64,6 +64,23 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'purchase-orders/:id/receive',
+        title: 'Receive goods · ERP',
+        canActivate: [roleGuard('ADMIN')],
+        loadComponent: () =>
+          import('./features/purchasing/goods-receipt-form/goods-receipt-form.component').then(
+            (m) => m.GoodsReceiptFormComponent,
+          ),
+      },
+      {
+        path: 'goods-receipts/:id',
+        title: 'Goods receipt · ERP',
+        loadComponent: () =>
+          import('./features/purchasing/goods-receipt-detail/goods-receipt-detail.component').then(
+            (m) => m.GoodsReceiptDetailComponent,
+          ),
+      },
+      {
         path: 'goods-receipts',
         title: 'Goods receipts · ERP',
         loadComponent: () =>

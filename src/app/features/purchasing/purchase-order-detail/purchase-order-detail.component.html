@@ -10,6 +10,9 @@
       <a [routerLink]="['/purchase-orders', order.id, 'edit']" class="btn-secondary">Edit</a>
       <button type="button" class="btn-dark" (click)="ask('confirm')">Confirm order</button>
     }
+    @if (canReceive()) {
+      <a [routerLink]="['/purchase-orders', order.id, 'receive']" class="btn-dark">Receive goods</a>
+    }
   </app-page-header>
 
   @if (notice()) {
@@ -81,7 +84,15 @@
                 <span class="font-medium text-stone-900">{{ line.description }}</span>
                 <span class="block text-xs text-stone-500">{{ line.sku }}</span>
               </td>
-              <td class="text-right tabular-nums">{{ line.quantity | number: '1.0-3' }}</td>
+              <td class="text-right tabular-nums">
+                {{ line.quantity | number: '1.0-3' }}
+                <!-- the received column is hidden on a phone -->
+                @if (line.receivedQty > 0) {
+                  <span class="block text-xs whitespace-nowrap text-stone-500 md:hidden">
+                    {{ line.receivedQty | number: '1.0-3' }} received
+                  </span>
+                }
+              </td>
               <td class="text-right tabular-nums max-md:hidden">
                 {{ line.receivedQty | number: '1.0-3' }}
               </td>
