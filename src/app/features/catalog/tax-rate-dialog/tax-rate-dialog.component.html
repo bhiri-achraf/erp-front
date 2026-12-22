@@ -1,0 +1,78 @@
+<dialog
+  #dialog
+  class="card m-auto w-[calc(100%-2rem)] max-w-lg p-5 backdrop:bg-ink/40 sm:p-6"
+  aria-labelledby="tax-title"
+  (close)="closed.emit()"
+>
+  <form [formGroup]="form" (ngSubmit)="submit()" class="flex flex-col gap-5" novalidate>
+    <div class="flex flex-col gap-1">
+      <h2 id="tax-title" class="text-lg font-semibold text-stone-900">Create tax</h2>
+      <p class="text-sm text-stone-500">You can't change it afterwards, so check the rate.</p>
+    </div>
+
+    <div class="flex flex-col gap-1.5">
+      <label for="code" class="field-label">Code</label>
+      <input
+        id="code"
+        type="text"
+        formControlName="code"
+        autocomplete="off"
+        class="field-input uppercase"
+        [attr.aria-invalid]="invalid('code') || null"
+        aria-describedby="code-help"
+      />
+      @if (invalid('code')) {
+        <p id="code-help" class="field-error">Enter a code (20 characters at most).</p>
+      } @else {
+        <p id="code-help" class="field-hint">Short and unique, like VAT20.</p>
+      }
+    </div>
+
+    <div class="flex flex-col gap-1.5">
+      <label for="name" class="field-label">Name</label>
+      <input
+        id="name"
+        type="text"
+        formControlName="name"
+        autocomplete="off"
+        class="field-input"
+        [attr.aria-invalid]="invalid('name') || null"
+        aria-describedby="name-error"
+      />
+      @if (invalid('name')) {
+        <p id="name-error" class="field-error">Enter a name (100 characters at most).</p>
+      }
+    </div>
+
+    <div class="flex flex-col gap-1.5">
+      <label for="rate" class="field-label">Rate (%)</label>
+      <input
+        id="rate"
+        type="number"
+        formControlName="rate"
+        min="0"
+        max="99.99"
+        step="any"
+        class="field-input"
+        [attr.aria-invalid]="invalid('rate') || null"
+        aria-describedby="rate-help"
+      />
+      @if (invalid('rate')) {
+        <p id="rate-help" class="field-error">Enter 0 to 99.99 (2 decimals at most).</p>
+      } @else {
+        <p id="rate-help" class="field-hint">Write 19 for 19 %, not 0.19.</p>
+      }
+    </div>
+
+    @if (error()) {
+      <p class="alert-error" role="alert">{{ error() }}</p>
+    }
+
+    <div class="flex flex-row justify-end gap-2">
+      <button type="button" class="btn-secondary" (click)="close()">Cancel</button>
+      <button type="submit" class="btn-dark" [disabled]="saving()">
+        {{ saving() ? 'Saving…' : 'Save' }}
+      </button>
+    </div>
+  </form>
+</dialog>

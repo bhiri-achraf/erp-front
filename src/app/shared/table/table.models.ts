@@ -15,6 +15,18 @@ export interface PageQuery {
   sort: string | null; // "email,asc"
 }
 
+// For a short list the backend sends whole, not in pages: cuts the page here
+export function toPage<T>(all: T[], query: PageQuery): Page<T> {
+  const start = query.page * query.size;
+  return {
+    items: all.slice(start, start + query.size),
+    page: query.page,
+    size: query.size,
+    totalItems: all.length,
+    totalPages: Math.ceil(all.length / query.size),
+  };
+}
+
 export interface TableColumn {
   key: string; // matches <ng-template appCell="key">; also the name sent to the backend to sort
   label: string;

@@ -1,0 +1,27 @@
+<app-page-header title="Product categories" description="How products are grouped.">
+  @if (isAdmin()) {
+    <button type="button" class="btn-dark" (click)="open()">
+      <app-icon name="plus" class="size-4" /> Create category
+    </button>
+  }
+</app-page-header>
+
+@if (notice()) {
+  <p class="alert-success" role="status">{{ notice() }}</p>
+}
+
+<app-data-table [state]="table" [columns]="columns" emptyText="No categories yet.">
+  <ng-template appCell="name" [appCellOf]="table" let-category>
+    <span class="font-medium text-stone-900">{{ category.name }}</span>
+  </ng-template>
+
+  <ng-template appCell="path" [appCellOf]="table" let-category>{{ category.path }}</ng-template>
+</app-data-table>
+
+@if (creating()) {
+  <app-category-dialog
+    [categories]="all()"
+    (saved)="saved($event)"
+    (closed)="creating.set(false)"
+  />
+}
