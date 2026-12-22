@@ -12,7 +12,7 @@ export interface MenuLink {
 export interface MenuGroup {
   label: string;
   icon: IconName;
-  children: { label: string; path: string }[];
+  children: { label: string; path: string; role?: UserRole }[];
 }
 
 export type MenuItem = MenuLink | MenuGroup;
@@ -104,7 +104,7 @@ export const MENU: MenuSection[] = [
         label: 'HR',
         icon: 'customers',
         children: [
-          { label: 'Employees', path: '/employees' },
+          { label: 'Employees', path: '/employees', role: 'ADMIN' },
           { label: 'Departments', path: '/departments' },
         ],
       },

@@ -144,6 +144,7 @@ export const routes: Routes = [
       {
         path: 'employees',
         title: 'Employees · ERP',
+        canActivate: [roleGuard('ADMIN')],
         loadComponent: () =>
           import('./features/hr/employee-list/employee-list.component').then(
             (m) => m.EmployeeListComponent,

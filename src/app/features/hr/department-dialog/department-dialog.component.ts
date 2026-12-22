@@ -18,6 +18,7 @@ import {
   Validators,
 } from '@angular/forms';
 import { errorMessage } from '../../../core/auth/api-error';
+import { withoutBranch } from '../../../shared/tree';
 import { Department, DepartmentsApi } from '../departments.api';
 
 // One window for both: no department = create, a department = edit it.
@@ -47,7 +48,7 @@ export class DepartmentDialogComponent implements OnInit {
   // the parents we can choose: not itself, and nothing inside it (the backend checks it too)
   protected readonly parents = computed(() => {
     const department = this.department();
-    return department ? withoutBranch(this.all(), department.id) : this.all();
+    return department ? withoutBranch(this.all(), department.id, (d) => d.parentId) : this.all();
   });
 
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
@@ -100,19 +101,4 @@ export class DepartmentDialogComponent implements OnInit {
       },
     });
   }
-}
-
-// removes a department, its children, their children…
-function withoutBranch(all: Department[], id: number): Department[] {
-  const removed = new Set([id]);
-  let before = 0;
-  while (removed.size > before) {
-    before = removed.size;
-    for (const department of all) {
-      if (department.parentId !== null && removed.has(department.parentId)) {
-        removed.add(department.id);
-      }
-    }
-  }
-  return all.filter((department) => !removed.has(department.id));
 }

@@ -17,6 +17,7 @@ import {
   RouterOutlet,
 } from '@angular/router';
 import { filter } from 'rxjs';
+import { UserRole } from '../core/auth/auth.models';
 import { AuthService } from '../core/auth/auth.service';
 import { IconComponent } from '../shared/icon/icon.component';
 import { MENU, MenuGroup, isGroup } from './menu';
@@ -42,14 +43,18 @@ export class AppLayoutComponent {
   private readonly router = inject(Router);
 
   // without the links this user's roles don't allow
-  protected readonly menu = computed(() =>
-    MENU.map((section) => ({
+  protected readonly menu = computed(() => {
+    const roles = this.auth.roles();
+    const allowed = (link: { role?: UserRole }) => !link.role || roles.includes(link.role);
+    return MENU.map((section) => ({
       ...section,
-      items: section.items.filter(
-        (item) => isGroup(item) || !item.role || this.auth.roles().includes(item.role),
-      ),
-    })),
-  );
+      items: section.items
+        .map((item) =>
+          isGroup(item) ? { ...item, children: item.children.filter(allowed) } : item,
+        )
+        .filter((item) => isGroup(item) || allowed(item)),
+    }));
+  });
   protected readonly isGroup = isGroup;
 
   // desktop: icon-only rail, remembered between visits

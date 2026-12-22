@@ -1,0 +1,90 @@
+<app-page-header title="Employees" description="The people of the company.">
+  <button type="button" class="btn-dark" (click)="edit('new')">
+    <app-icon name="plus" class="size-4" /> Create employee
+  </button>
+</app-page-header>
+
+@if (notice()) {
+  <p class="alert-success" role="status">{{ notice() }}</p>
+}
+
+<app-data-table [state]="table" [columns]="columns" emptyText="No employees yet.">
+  <ng-template appCell="employeeNumber" [appCellOf]="table" let-employee>
+    <span class="font-mono text-xs text-stone-600">{{ employee.employeeNumber }}</span>
+  </ng-template>
+
+  <ng-template appCell="lastName" [appCellOf]="table" let-employee>
+    <span class="font-medium text-stone-900">{{ employee.firstName }} {{ employee.lastName }}</span>
+    <span class="block text-xs text-stone-500">{{ employee.jobTitle }}</span>
+    <!-- on a phone the status column is hidden, so it goes under the name -->
+    @if (employee.status === 'TERMINATED') {
+      <span class="block text-xs text-stone-500 sm:hidden">Left the company</span>
+    }
+  </ng-template>
+
+  <ng-template appCell="departmentName" [appCellOf]="table" let-employee>{{
+    employee.departmentName
+  }}</ng-template>
+
+  <ng-template appCell="managerName" [appCellOf]="table" let-employee>{{
+    employee.managerName ?? '—'
+  }}</ng-template>
+
+  <ng-template appCell="hireDate" [appCellOf]="table" let-employee>{{
+    employee.hireDate | date: 'd MMM y'
+  }}</ng-template>
+
+  <ng-template appCell="status" [appCellOf]="table" let-employee>
+    @switch (employee.status) {
+      @case ('ACTIVE') {
+        <span class="badge badge-green">Active</span>
+      }
+      @case ('ON_LEAVE') {
+        <span class="badge badge-amber">On leave</span>
+      }
+      @case ('TERMINATED') {
+        <span class="badge badge-stone">Left {{ employee.terminationDate | date: 'd MMM y' }}</span>
+      }
+    }
+  </ng-template>
+
+  <ng-template appCell="actions" [appCellOf]="table" let-employee>
+    <!-- the backend refuses any change once the contract has ended -->
+    @if (employee.status !== 'TERMINATED') {
+      <div class="flex flex-row flex-wrap gap-x-4 gap-y-1">
+        <button
+          type="button"
+          class="link"
+          [attr.aria-label]="'Edit ' + employee.firstName + ' ' + employee.lastName"
+          (click)="edit(employee)"
+        >
+          Edit
+        </button>
+        <button
+          type="button"
+          class="link whitespace-nowrap"
+          [attr.aria-label]="'End contract of ' + employee.firstName + ' ' + employee.lastName"
+          (click)="terminate(employee)"
+        >
+          End contract
+        </button>
+      </div>
+    }
+  </ng-template>
+</app-data-table>
+
+@if (editing(); as what) {
+  <app-employee-dialog
+    [employee]="what === 'new' ? null : what"
+    (saved)="done($event.firstName + ' ' + $event.lastName + ' is saved.')"
+    (closed)="editing.set(null)"
+  />
+}
+
+@if (terminating(); as employee) {
+  <app-terminate-dialog
+    [employee]="employee"
+    (saved)="done('The contract of ' + $event.firstName + ' ' + $event.lastName + ' is ended.')"
+    (closed)="terminating.set(null)"
+  />
+}
