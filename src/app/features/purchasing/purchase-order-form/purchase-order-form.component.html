@@ -1,0 +1,242 @@
+<app-page-header
+  [title]="title()"
+  description="A draft: you can change it until you confirm it."
+  [crumbs]="[{ label: 'Purchase orders', link: '/purchase-orders' }, { label: title() }]"
+/>
+
+@if (loadError()) {
+  <p class="alert-error" role="alert">{{ loadError() }}</p>
+  <div><a [routerLink]="backLink()" class="btn-secondary">Go back</a></div>
+} @else if (!ready()) {
+  <p class="text-sm text-stone-500" role="status">Loading…</p>
+} @else {
+  <form [formGroup]="form" (ngSubmit)="submit()" class="flex flex-col gap-6" novalidate>
+    <section class="card grid gap-5 p-5 sm:grid-cols-2 sm:p-6" aria-label="Order">
+      <div class="flex flex-col gap-1.5">
+        <label for="supplierId" class="field-label">Supplier</label>
+        <select
+          id="supplierId"
+          formControlName="supplierId"
+          class="field-input"
+          [attr.aria-invalid]="invalid('supplierId') || null"
+          aria-describedby="supplierId-error"
+        >
+          <option [ngValue]="null" disabled>Choose…</option>
+          @for (supplier of suppliers(); track supplier.id) {
+            <option [ngValue]="supplier.id">{{ supplier.name }}</option>
+          }
+        </select>
+        @if (!suppliers().length) {
+          <p class="field-hint">
+            No supplier yet: <a routerLink="/partners" class="link">create one in Partners</a>.
+          </p>
+        }
+        @if (invalid('supplierId')) {
+          <p id="supplierId-error" class="field-error">Choose a supplier.</p>
+        }
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <label for="warehouseId" class="field-label">Deliver to</label>
+        <select
+          id="warehouseId"
+          formControlName="warehouseId"
+          class="field-input"
+          [attr.aria-invalid]="invalid('warehouseId') || null"
+          aria-describedby="warehouseId-error"
+        >
+          <option [ngValue]="null" disabled>Choose…</option>
+          @for (warehouse of warehouses(); track warehouse.id) {
+            <option [ngValue]="warehouse.id">{{ warehouse.name }}</option>
+          }
+        </select>
+        @if (invalid('warehouseId')) {
+          <p id="warehouseId-error" class="field-error">Choose a warehouse.</p>
+        }
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <label for="orderDate" class="field-label">Order date</label>
+        <input
+          id="orderDate"
+          type="date"
+          formControlName="orderDate"
+          class="field-input"
+          [attr.aria-invalid]="invalid('orderDate') || null"
+          aria-describedby="orderDate-error"
+        />
+        @if (invalid('orderDate')) {
+          <p id="orderDate-error" class="field-error">Choose a date.</p>
+        }
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <label for="expectedDate" class="field-label">Expected date (optional)</label>
+        <input
+          id="expectedDate"
+          type="date"
+          formControlName="expectedDate"
+          [min]="form.controls.orderDate.value"
+          class="field-input"
+          [attr.aria-invalid]="form.hasError('expectedTooEarly') || null"
+          aria-describedby="expectedDate-error"
+        />
+        @if (form.hasError('expectedTooEarly')) {
+          <p id="expectedDate-error" class="field-error">This is before the order date.</p>
+        }
+      </div>
+
+      <div class="flex flex-col gap-1.5 sm:col-span-2">
+        <label for="notes" class="field-label">Notes (optional)</label>
+        <textarea
+          id="notes"
+          rows="2"
+          formControlName="notes"
+          class="field-input"
+          [attr.aria-invalid]="invalid('notes') || null"
+          aria-describedby="notes-error"
+        ></textarea>
+        @if (invalid('notes')) {
+          <p id="notes-error" class="field-error">2000 characters at most.</p>
+        }
+      </div>
+    </section>
+
+    <section class="card flex flex-col" aria-labelledby="lines-title">
+      <h2 id="lines-title" class="px-5 pt-5 text-base font-semibold text-stone-900 sm:px-6">
+        Lines
+      </h2>
+      @if (!products().length) {
+        <p class="field-hint px-5 pt-2 sm:px-6">
+          No product yet: <a routerLink="/products" class="link">create one in Products</a>.
+        </p>
+      }
+
+      <ul formArrayName="lines" class="flex flex-col divide-y divide-stone-200">
+        @for (line of lines.controls; track line; let i = $index) {
+          <li
+            [formGroupName]="i"
+            class="grid grid-cols-2 items-start gap-4 p-5 sm:px-6 xl:grid-cols-[minmax(0,1fr)_7rem_9rem_8rem_2.5rem]"
+          >
+            <div class="col-span-2 flex flex-col gap-1.5 xl:col-span-1">
+              <label [for]="'product-' + i" class="field-label">Product</label>
+              <select
+                [id]="'product-' + i"
+                formControlName="productId"
+                class="field-input"
+                [attr.aria-invalid]="lineInvalid(i, 'productId') || null"
+                [attr.aria-describedby]="'product-error-' + i"
+                (change)="productChosen(i)"
+              >
+                <option [ngValue]="null" disabled>Choose…</option>
+                @for (product of products(); track product.id) {
+                  <option [ngValue]="product.id">{{ product.name }} ({{ product.sku }})</option>
+                }
+              </select>
+              @if (lineInvalid(i, 'productId')) {
+                <p [id]="'product-error-' + i" class="field-error">Choose a product.</p>
+              }
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <label [for]="'quantity-' + i" class="field-label">Quantity</label>
+              <input
+                [id]="'quantity-' + i"
+                type="number"
+                min="0"
+                step="any"
+                inputmode="decimal"
+                formControlName="quantity"
+                class="field-input"
+                [attr.aria-invalid]="lineInvalid(i, 'quantity') || null"
+                [attr.aria-describedby]="'quantity-error-' + i"
+              />
+              @if (lineInvalid(i, 'quantity')) {
+                <p [id]="'quantity-error-' + i" class="field-error">
+                  Above 0, with 3 decimals at most.
+                </p>
+              }
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <label [for]="'price-' + i" class="field-label">Unit price</label>
+              <input
+                [id]="'price-' + i"
+                type="number"
+                min="0"
+                step="any"
+                inputmode="decimal"
+                formControlName="unitPrice"
+                class="field-input"
+                [attr.aria-invalid]="lineInvalid(i, 'unitPrice') || null"
+                [attr.aria-describedby]="'price-error-' + i"
+              />
+              @if (lineInvalid(i, 'unitPrice')) {
+                <p [id]="'price-error-' + i" class="field-error">
+                  0 or more, with 3 decimals at most.
+                </p>
+              }
+            </div>
+
+            <div class="flex flex-col gap-1.5 xl:text-right">
+              <span class="field-label">Subtotal</span>
+              <span class="py-2.5 text-sm text-stone-900 tabular-nums">{{
+                subtotals()[i] === null ? '—' : (subtotals()[i] | number: '1.3-3')
+              }}</span>
+            </div>
+
+            <button
+              type="button"
+              class="icon-btn self-end justify-self-end disabled:cursor-not-allowed disabled:opacity-40 xl:mt-6.5 xl:self-start"
+              [attr.aria-label]="'Remove line ' + (i + 1)"
+              [disabled]="lines.length === 1"
+              (click)="removeLine(i)"
+            >
+              <app-icon name="trash" class="size-4" />
+            </button>
+          </li>
+        }
+      </ul>
+
+      <div
+        class="flex flex-col gap-5 border-t border-stone-200 p-5 sm:flex-row sm:items-start sm:justify-between sm:px-6"
+      >
+        <button
+          type="button"
+          class="btn-secondary"
+          [disabled]="lines.length >= maxLines"
+          (click)="addLine()"
+        >
+          <app-icon name="plus" class="size-4" /> Add a line
+        </button>
+        <dl class="flex w-full flex-col gap-2 text-sm tabular-nums sm:max-w-xs">
+          <div class="flex flex-row justify-between gap-4">
+            <dt class="text-stone-500">Subtotal</dt>
+            <dd>{{ totals().subtotal | number: '1.3-3' }}</dd>
+          </div>
+          <div class="flex flex-row justify-between gap-4">
+            <dt class="text-stone-500">Tax</dt>
+            <dd>{{ totals().tax | number: '1.3-3' }}</dd>
+          </div>
+          <div
+            class="flex flex-row justify-between gap-4 border-t border-stone-200 pt-2 font-semibold text-stone-900"
+          >
+            <dt>Total</dt>
+            <dd>{{ totals().total | number: '1.3-3' }}</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    @if (error()) {
+      <p class="alert-error" role="alert">{{ error() }}</p>
+    }
+
+    <div class="flex flex-row justify-end gap-2">
+      <a [routerLink]="backLink()" class="btn-secondary">Cancel</a>
+      <button type="submit" class="btn-dark" [disabled]="saving()">
+        {{ saving() ? 'Saving…' : 'Save draft' }}
+      </button>
+    </div>
+  </form>
+}

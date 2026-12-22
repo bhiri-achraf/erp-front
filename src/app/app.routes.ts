@@ -38,6 +38,32 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'purchase-orders/new',
+        title: 'New purchase order · ERP',
+        canActivate: [roleGuard('ADMIN')],
+        loadComponent: () =>
+          import('./features/purchasing/purchase-order-form/purchase-order-form.component').then(
+            (m) => m.PurchaseOrderFormComponent,
+          ),
+      },
+      {
+        path: 'purchase-orders/:id',
+        title: 'Purchase order · ERP',
+        loadComponent: () =>
+          import('./features/purchasing/purchase-order-detail/purchase-order-detail.component').then(
+            (m) => m.PurchaseOrderDetailComponent,
+          ),
+      },
+      {
+        path: 'purchase-orders/:id/edit',
+        title: 'Edit purchase order · ERP',
+        canActivate: [roleGuard('ADMIN')],
+        loadComponent: () =>
+          import('./features/purchasing/purchase-order-form/purchase-order-form.component').then(
+            (m) => m.PurchaseOrderFormComponent,
+          ),
+      },
+      {
         path: 'goods-receipts',
         title: 'Goods receipts · ERP',
         loadComponent: () =>
