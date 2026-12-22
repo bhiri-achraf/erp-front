@@ -1,0 +1,69 @@
+<app-page-header title="Partners" description="Customers and suppliers.">
+  @if (isAdmin()) {
+    <button type="button" class="btn-dark" (click)="open('new')">
+      <app-icon name="plus" class="size-4" /> Create partner
+    </button>
+  }
+</app-page-header>
+
+@if (notice()) {
+  <p class="alert-success" role="status">{{ notice() }}</p>
+}
+
+<app-data-table [state]="table" [columns]="columns()" emptyText="No partners yet.">
+  <ng-template appCell="code" [appCellOf]="table" let-partner>
+    <span class="font-mono text-xs text-stone-600">{{ partner.code }}</span>
+  </ng-template>
+
+  <ng-template appCell="name" [appCellOf]="table" let-partner>
+    <span class="font-medium text-stone-900">{{ partner.name }}</span>
+    @if (partner.email) {
+      <span class="block text-xs break-all text-stone-500">{{ partner.email }}</span>
+    }
+  </ng-template>
+
+  <ng-template appCell="role" [appCellOf]="table" let-partner>
+    <span class="flex flex-wrap gap-1">
+      @if (partner.customer) {
+        <span class="badge badge-brand">Customer</span>
+      }
+      @if (partner.supplier) {
+        <span class="badge badge-amber">Supplier</span>
+      }
+    </span>
+  </ng-template>
+
+  <ng-template appCell="city" [appCellOf]="table" let-partner>{{
+    partner.city ?? '—'
+  }}</ng-template>
+
+  <ng-template appCell="paymentTermsDays" [appCellOf]="table" let-partner>
+    <span class="whitespace-nowrap">{{ partner.paymentTermsDays }} days</span>
+  </ng-template>
+
+  <!-- null = no limit, 0 = no credit: not the same thing -->
+  <ng-template appCell="creditLimit" [appCellOf]="table" let-partner>
+    <span class="whitespace-nowrap tabular-nums">{{
+      partner.creditLimit === null ? 'No limit' : (partner.creditLimit | number: '1.3-3')
+    }}</span>
+  </ng-template>
+
+  <ng-template appCell="actions" [appCellOf]="table" let-partner>
+    <button
+      type="button"
+      class="link"
+      [attr.aria-label]="'Edit ' + partner.name"
+      (click)="open(partner)"
+    >
+      Edit
+    </button>
+  </ng-template>
+</app-data-table>
+
+@if (editing(); as what) {
+  <app-partner-dialog
+    [partner]="what === 'new' ? null : what"
+    (saved)="saved($event)"
+    (closed)="editing.set(null)"
+  />
+}
