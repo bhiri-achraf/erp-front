@@ -1,0 +1,189 @@
+<dialog
+  #dialog
+  class="card m-auto w-[calc(100%-2rem)] max-w-2xl p-5 backdrop:bg-ink/40 sm:p-6"
+  aria-labelledby="employee-title"
+  (close)="closed.emit()"
+>
+  <form [formGroup]="form" (ngSubmit)="submit()" class="flex flex-col gap-5" novalidate>
+    <h2 id="employee-title" class="text-lg font-semibold text-stone-900">
+      {{ employee() ? 'Edit employee' : 'Create employee' }}
+    </h2>
+
+    <div class="grid gap-5 sm:grid-cols-2">
+      <div class="flex flex-col gap-1.5">
+        <label for="firstName" class="field-label">First name</label>
+        <input
+          id="firstName"
+          type="text"
+          formControlName="firstName"
+          autocomplete="off"
+          class="field-input"
+          [attr.aria-invalid]="invalid('firstName') || null"
+          aria-describedby="firstName-error"
+        />
+        @if (invalid('firstName')) {
+          <p id="firstName-error" class="field-error">
+            Enter a first name (100 characters at most).
+          </p>
+        }
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <label for="lastName" class="field-label">Last name</label>
+        <input
+          id="lastName"
+          type="text"
+          formControlName="lastName"
+          autocomplete="off"
+          class="field-input"
+          [attr.aria-invalid]="invalid('lastName') || null"
+          aria-describedby="lastName-error"
+        />
+        @if (invalid('lastName')) {
+          <p id="lastName-error" class="field-error">Enter a last name (100 characters at most).</p>
+        }
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <label for="employeeNumber" class="field-label">Employee number</label>
+        <input
+          id="employeeNumber"
+          type="text"
+          formControlName="employeeNumber"
+          autocomplete="off"
+          placeholder="E-001"
+          class="field-input"
+          [attr.aria-invalid]="invalid('employeeNumber') || null"
+          aria-describedby="employeeNumber-error"
+        />
+        @if (invalid('employeeNumber')) {
+          <p id="employeeNumber-error" class="field-error">
+            Enter a number (20 characters at most).
+          </p>
+        }
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <label for="jobTitle" class="field-label">Job title</label>
+        <input
+          id="jobTitle"
+          type="text"
+          formControlName="jobTitle"
+          autocomplete="off"
+          class="field-input"
+          [attr.aria-invalid]="invalid('jobTitle') || null"
+          aria-describedby="jobTitle-error"
+        />
+        @if (invalid('jobTitle')) {
+          <p id="jobTitle-error" class="field-error">Enter a job title (150 characters at most).</p>
+        }
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <label for="departmentId" class="field-label">Department</label>
+        <select
+          id="departmentId"
+          formControlName="departmentId"
+          class="field-input"
+          [attr.aria-invalid]="invalid('departmentId') || null"
+          aria-describedby="departmentId-error"
+        >
+          <option [ngValue]="null" disabled>Choose…</option>
+          @for (department of departments(); track department.id) {
+            <option [ngValue]="department.id">{{ department.name }}</option>
+          }
+        </select>
+        @if (invalid('departmentId')) {
+          <p id="departmentId-error" class="field-error">Choose a department.</p>
+        }
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <label for="managerId" class="field-label">Manager</label>
+        <select id="managerId" formControlName="managerId" class="field-input">
+          <option [ngValue]="null">None</option>
+          @for (manager of managers(); track manager.id) {
+            <option [ngValue]="manager.id">{{ manager.firstName }} {{ manager.lastName }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <label for="hireDate" class="field-label">Hire date</label>
+        <input
+          id="hireDate"
+          type="date"
+          formControlName="hireDate"
+          autocomplete="off"
+          class="field-input"
+          [attr.aria-invalid]="invalid('hireDate') || null"
+          aria-describedby="hireDate-error"
+        />
+        @if (invalid('hireDate')) {
+          <p id="hireDate-error" class="field-error">Choose a date.</p>
+        }
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <label for="baseSalary" class="field-label">Base salary</label>
+        <input
+          id="baseSalary"
+          type="number"
+          formControlName="baseSalary"
+          autocomplete="off"
+          min="0"
+          step="any"
+          class="field-input"
+          [attr.aria-invalid]="invalid('baseSalary') || null"
+          aria-describedby="baseSalary-error"
+        />
+        @if (invalid('baseSalary')) {
+          <p id="baseSalary-error" class="field-error">Enter 0 or more (3 decimals at most).</p>
+        }
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <label for="email" class="field-label">Email (optional)</label>
+        <input
+          id="email"
+          type="email"
+          formControlName="email"
+          autocomplete="off"
+          class="field-input"
+          [attr.aria-invalid]="invalid('email') || null"
+          aria-describedby="email-error"
+        />
+        @if (invalid('email')) {
+          <p id="email-error" class="field-error">Enter a valid email address.</p>
+        }
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <label for="phone" class="field-label">Phone (optional)</label>
+        <input
+          id="phone"
+          type="tel"
+          formControlName="phone"
+          autocomplete="off"
+          class="field-input"
+          [attr.aria-invalid]="invalid('phone') || null"
+          aria-describedby="phone-error"
+        />
+        @if (invalid('phone')) {
+          <p id="phone-error" class="field-error">30 characters at most.</p>
+        }
+      </div>
+    </div>
+
+    @if (error()) {
+      <p class="alert-error" role="alert">{{ error() }}</p>
+    }
+
+    <div class="flex flex-row justify-end gap-2">
+      <button type="button" class="btn-secondary" (click)="close()">Cancel</button>
+      <button type="submit" class="btn-dark" [disabled]="saving()">
+        {{ saving() ? 'Saving…' : 'Save' }}
+      </button>
+    </div>
+  </form>
+</dialog>

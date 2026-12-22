@@ -1,0 +1,48 @@
+<app-page-header title="Departments" description="How the company is organised.">
+  @if (isAdmin()) {
+    <button type="button" class="btn-dark" (click)="open('new')">
+      <app-icon name="plus" class="size-4" /> Create department
+    </button>
+  }
+</app-page-header>
+
+@if (notice()) {
+  <p class="alert-success" role="status">{{ notice() }}</p>
+}
+
+<app-data-table [state]="table" [columns]="columns()" emptyText="No departments yet.">
+  <ng-template appCell="code" [appCellOf]="table" let-department>
+    <span class="font-mono text-xs text-stone-600">{{ department.code }}</span>
+  </ng-template>
+
+  <ng-template appCell="name" [appCellOf]="table" let-department>
+    <span class="font-medium text-stone-900">{{ department.name }}</span>
+    <!-- on a phone the "Inside" column is hidden, so it goes under the name -->
+    @if (department.parentName) {
+      <span class="block text-xs text-stone-500 sm:hidden">in {{ department.parentName }}</span>
+    }
+  </ng-template>
+
+  <ng-template appCell="parentName" [appCellOf]="table" let-department>{{
+    department.parentName ?? '—'
+  }}</ng-template>
+
+  <ng-template appCell="actions" [appCellOf]="table" let-department>
+    <button
+      type="button"
+      class="link"
+      [attr.aria-label]="'Edit ' + department.name"
+      (click)="open(department)"
+    >
+      Edit
+    </button>
+  </ng-template>
+</app-data-table>
+
+@if (editing(); as what) {
+  <app-department-dialog
+    [department]="what === 'new' ? null : what"
+    (saved)="saved($event)"
+    (closed)="editing.set(null)"
+  />
+}

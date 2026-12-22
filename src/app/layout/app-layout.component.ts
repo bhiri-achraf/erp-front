@@ -17,6 +17,7 @@ import {
   RouterOutlet,
 } from '@angular/router';
 import { filter } from 'rxjs';
+import { UserRole } from '../core/auth/auth.models';
 import { AuthService } from '../core/auth/auth.service';
 import { IconComponent } from '../shared/icon/icon.component';
 import { MENU, MenuGroup, isGroup } from './menu';
@@ -41,7 +42,19 @@ export class AppLayoutComponent {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
 
-  protected readonly menu = MENU;
+  // without the links this user's roles don't allow
+  protected readonly menu = computed(() => {
+    const roles = this.auth.roles();
+    const allowed = (link: { role?: UserRole }) => !link.role || roles.includes(link.role);
+    return MENU.map((section) => ({
+      ...section,
+      items: section.items
+        .map((item) =>
+          isGroup(item) ? { ...item, children: item.children.filter(allowed) } : item,
+        )
+        .filter((item) => isGroup(item) || allowed(item)),
+    }));
+  });
   protected readonly isGroup = isGroup;
 
   // desktop: icon-only rail, remembered between visits
@@ -64,7 +77,7 @@ export class AppLayoutComponent {
   );
 
   constructor() {
-    // TODO step 1: load the user with auth.me()
+    this.auth.me().pipe(takeUntilDestroyed()).subscribe();
 
     effect(() => {
       try {
@@ -139,12 +152,12 @@ export class AppLayoutComponent {
   }
 
   protected logout(): void {
-    // TODO step 3: auth.logout()
+    this.auth.logout();
     this.router.navigate(['/auth/login']);
   }
 
   private openActiveGroup(): void {
-    for (const section of this.menu) {
+    for (const section of this.menu()) {
       for (const item of section.items) {
         if (isGroup(item) && this.isGroupActive(item)) {
           this.openGroups.update((open) => new Set(open).add(item.label));
