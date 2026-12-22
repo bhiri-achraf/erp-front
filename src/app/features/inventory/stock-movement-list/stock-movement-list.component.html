@@ -1,0 +1,38 @@
+<app-page-header title="Stock movements" description="Every entry and exit of stock." />
+
+<app-data-table [state]="table" [columns]="columns" emptyText="No movements yet.">
+  <ng-template appCell="createdAt" [appCellOf]="table" let-movement>
+    <span class="whitespace-nowrap">{{ movement.createdAt | date: 'd MMM y' }}</span>
+    <span class="block text-xs text-stone-500">{{ movement.createdAt | date: 'HH:mm' }}</span>
+  </ng-template>
+
+  <ng-template appCell="productName" [appCellOf]="table" let-movement>
+    <span class="font-medium text-stone-900">{{ movement.productName }}</span>
+    @if (movement.note) {
+      <span class="block text-xs break-words text-stone-500">{{ movement.note }}</span>
+    }
+    <!-- the warehouse column is hidden on a phone -->
+    <span class="block text-xs text-stone-500 md:hidden">{{ movement.warehouseName }}</span>
+  </ng-template>
+
+  <!-- the pipe writes the minus, we write the plus -->
+  <ng-template appCell="quantity" [appCellOf]="table" let-movement>
+    <span
+      class="font-medium whitespace-nowrap tabular-nums"
+      [class]="movement.quantity > 0 ? 'text-green-700' : 'text-red-700'"
+      >{{ movement.quantity > 0 ? '+' : '' }}{{ movement.quantity | number: '1.0-3' }}</span
+    >
+  </ng-template>
+
+  <ng-template appCell="type" [appCellOf]="table" let-movement>
+    <span class="badge" [class]="types[movement.type].badge">{{ types[movement.type].label }}</span>
+  </ng-template>
+
+  <ng-template appCell="warehouseName" [appCellOf]="table" let-movement>{{
+    movement.warehouseName
+  }}</ng-template>
+
+  <ng-template appCell="createdBy" [appCellOf]="table" let-movement>{{
+    movement.createdBy
+  }}</ng-template>
+</app-data-table>

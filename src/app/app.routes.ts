@@ -134,6 +134,22 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'tax-rates',
+        title: 'Taxes · ERP',
+        loadComponent: () =>
+          import('./features/catalog/tax-rate-list/tax-rate-list.component').then(
+            (m) => m.TaxRateListComponent,
+          ),
+      },
+      {
+        path: 'units',
+        title: 'Units · ERP',
+        loadComponent: () =>
+          import('./features/catalog/unit-list/unit-list.component').then(
+            (m) => m.UnitListComponent,
+          ),
+      },
+      {
         path: 'partners',
         title: 'Partners · ERP',
         loadComponent: () =>

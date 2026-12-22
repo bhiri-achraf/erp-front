@@ -92,6 +92,8 @@ export const MENU: MenuSection[] = [
         children: [
           { label: 'Products', path: '/products' },
           { label: 'Categories', path: '/product-categories' },
+          { label: 'Taxes', path: '/tax-rates' },
+          { label: 'Units', path: '/units' },
         ],
       },
       { label: 'Partners', icon: 'tag', path: '/partners' },

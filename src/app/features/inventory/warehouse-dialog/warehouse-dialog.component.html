@@ -1,0 +1,95 @@
+<dialog
+  #dialog
+  class="card m-auto w-[calc(100%-2rem)] max-w-md p-5 backdrop:bg-ink/40 sm:p-6"
+  aria-labelledby="warehouse-title"
+  (close)="closed.emit()"
+>
+  <form [formGroup]="form" (ngSubmit)="submit()" class="flex flex-col gap-5" novalidate>
+    <h2 id="warehouse-title" class="text-lg font-semibold text-stone-900">
+      {{ warehouse() ? 'Edit warehouse' : 'Create warehouse' }}
+    </h2>
+
+    <div class="flex flex-col gap-1.5">
+      <label for="name" class="field-label">Name</label>
+      <input
+        id="name"
+        type="text"
+        formControlName="name"
+        autocomplete="off"
+        class="field-input"
+        [attr.aria-invalid]="invalid('name') || null"
+        aria-describedby="name-error"
+      />
+      @if (invalid('name')) {
+        <p id="name-error" class="field-error">Enter a name (150 characters at most).</p>
+      }
+    </div>
+
+    <div class="flex flex-col gap-1.5">
+      <label for="code" class="field-label">Code</label>
+      <input
+        id="code"
+        type="text"
+        formControlName="code"
+        autocomplete="off"
+        placeholder="NORTH"
+        class="field-input uppercase"
+        [attr.aria-invalid]="invalid('code') || null"
+        aria-describedby="code-error"
+      />
+      @if (invalid('code')) {
+        <p id="code-error" class="field-error">Enter a code (20 characters at most).</p>
+      }
+    </div>
+
+    <div class="flex flex-col gap-1.5">
+      <label for="address" class="field-label">Address (optional)</label>
+      <input
+        id="address"
+        type="text"
+        formControlName="address"
+        autocomplete="off"
+        class="field-input"
+        [attr.aria-invalid]="invalid('address') || null"
+        aria-describedby="address-error"
+      />
+      @if (invalid('address')) {
+        <p id="address-error" class="field-error">Use 255 characters at most.</p>
+      }
+    </div>
+
+    <div class="flex flex-col gap-1.5">
+      <label for="city" class="field-label">City (optional)</label>
+      <input
+        id="city"
+        type="text"
+        formControlName="city"
+        autocomplete="off"
+        class="field-input"
+        [attr.aria-invalid]="invalid('city') || null"
+        aria-describedby="city-error"
+      />
+      @if (invalid('city')) {
+        <p id="city-error" class="field-error">Use 100 characters at most.</p>
+      }
+    </div>
+
+    @if (warehouse()) {
+      <label class="flex flex-row items-center gap-2 text-sm text-stone-700">
+        <input type="checkbox" formControlName="active" class="size-4 accent-brand-600" />
+        Active: we still use this warehouse
+      </label>
+    }
+
+    @if (error()) {
+      <p class="alert-error" role="alert">{{ error() }}</p>
+    }
+
+    <div class="flex flex-row justify-end gap-2">
+      <button type="button" class="btn-secondary" (click)="close()">Cancel</button>
+      <button type="submit" class="btn-dark" [disabled]="saving()">
+        {{ saving() ? 'Saving…' : 'Save' }}
+      </button>
+    </div>
+  </form>
+</dialog>

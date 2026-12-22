@@ -1,0 +1,68 @@
+<app-page-header title="Products" description="What we buy and sell.">
+  @if (isAdmin()) {
+    <button type="button" class="btn-dark" (click)="open('new')">
+      <app-icon name="plus" class="size-4" /> Create product
+    </button>
+  }
+</app-page-header>
+
+@if (notice()) {
+  <p class="alert-success" role="status">{{ notice() }}</p>
+}
+
+<app-data-table [state]="table" [columns]="columns()" emptyText="No products yet.">
+  <ng-template appCell="sku" [appCellOf]="table" let-product>
+    <span class="font-mono text-xs text-stone-600">{{ product.sku }}</span>
+  </ng-template>
+
+  <ng-template appCell="name" [appCellOf]="table" let-product>
+    <span class="font-medium text-stone-900">{{ product.name }}</span>
+    @if (product.type === 'SERVICE') {
+      <span class="block text-xs text-stone-500">Service</span>
+    }
+    <!-- on a phone the status column is hidden, so it goes under the name -->
+    @if (!product.active) {
+      <span class="block text-xs text-stone-500 sm:hidden">Inactive</span>
+    }
+  </ng-template>
+
+  <ng-template appCell="categoryName" [appCellOf]="table" let-product>{{
+    product.categoryName ?? '—'
+  }}</ng-template>
+
+  <ng-template appCell="salePrice" [appCellOf]="table" let-product>
+    <span class="whitespace-nowrap tabular-nums">{{ product.salePrice | number: '1.3-3' }}</span>
+    <span class="block text-xs text-stone-500">per {{ product.uomCode }}</span>
+  </ng-template>
+
+  <ng-template appCell="taxRate" [appCellOf]="table" let-product>
+    <span class="whitespace-nowrap tabular-nums">{{ product.taxRate }} %</span>
+  </ng-template>
+
+  <ng-template appCell="active" [appCellOf]="table" let-product>
+    @if (product.active) {
+      <span class="badge badge-green">Active</span>
+    } @else {
+      <span class="badge badge-stone">Inactive</span>
+    }
+  </ng-template>
+
+  <ng-template appCell="actions" [appCellOf]="table" let-product>
+    <button
+      type="button"
+      class="link"
+      [attr.aria-label]="'Edit ' + product.name"
+      (click)="open(product)"
+    >
+      Edit
+    </button>
+  </ng-template>
+</app-data-table>
+
+@if (editing(); as what) {
+  <app-product-dialog
+    [product]="what === 'new' ? null : what"
+    (saved)="notice.set($event.name + ' is saved.')"
+    (closed)="closed()"
+  />
+}

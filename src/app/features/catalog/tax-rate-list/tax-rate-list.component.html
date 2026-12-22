@@ -1,0 +1,37 @@
+<app-page-header title="Taxes" description="The VAT rates a product can have.">
+  @if (isAdmin()) {
+    <button type="button" class="btn-dark" (click)="open()">
+      <app-icon name="plus" class="size-4" /> Create tax
+    </button>
+  }
+</app-page-header>
+
+@if (notice()) {
+  <p class="alert-success" role="status">{{ notice() }}</p>
+}
+
+<app-data-table [state]="table" [columns]="columns" emptyText="No taxes yet.">
+  <ng-template appCell="code" [appCellOf]="table" let-tax>
+    <span class="font-mono text-xs text-stone-600">{{ tax.code }}</span>
+  </ng-template>
+
+  <ng-template appCell="name" [appCellOf]="table" let-tax>
+    <span class="font-medium text-stone-900">{{ tax.name }}</span>
+  </ng-template>
+
+  <ng-template appCell="rate" [appCellOf]="table" let-tax>
+    <span class="tabular-nums">{{ tax.rate }} %</span>
+  </ng-template>
+
+  <ng-template appCell="active" [appCellOf]="table" let-tax>
+    @if (tax.active) {
+      <span class="badge badge-green">Active</span>
+    } @else {
+      <span class="badge badge-stone">Inactive</span>
+    }
+  </ng-template>
+</app-data-table>
+
+@if (creating()) {
+  <app-tax-rate-dialog (saved)="saved($event)" (closed)="creating.set(false)" />
+}
