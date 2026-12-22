@@ -1,0 +1,138 @@
+<dialog
+  #dialog
+  class="card m-auto w-[calc(100%-2rem)] max-w-md p-5 backdrop:bg-ink/40 sm:p-6"
+  aria-labelledby="adjust-title"
+  (close)="closed.emit()"
+>
+  <form [formGroup]="form" (ngSubmit)="submit()" class="flex flex-col gap-5" novalidate>
+    <h2 id="adjust-title" class="text-lg font-semibold text-stone-900">Adjust stock</h2>
+
+    @if (level(); as level) {
+      <p class="text-sm text-stone-600">
+        <span class="font-medium text-stone-900">{{ level.productName }}</span> in
+        {{ level.warehouseName }}
+      </p>
+    } @else {
+      <div class="flex flex-col gap-1.5">
+        <label for="productId" class="field-label">Product</label>
+        <select
+          id="productId"
+          formControlName="productId"
+          class="field-input"
+          [attr.aria-invalid]="invalid('productId') || null"
+          aria-describedby="productId-error"
+        >
+          <option [ngValue]="null" disabled>Choose…</option>
+          @for (product of products(); track product.id) {
+            <option [ngValue]="product.id">{{ product.name }} ({{ product.sku }})</option>
+          }
+        </select>
+        @if (tooMany()) {
+          <p class="text-xs text-stone-500">Only the first 100 products are listed here.</p>
+        }
+        @if (invalid('productId')) {
+          <p id="productId-error" class="field-error">Choose a product.</p>
+        }
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <label for="warehouseId" class="field-label">Warehouse</label>
+        <select
+          id="warehouseId"
+          formControlName="warehouseId"
+          class="field-input"
+          [attr.aria-invalid]="invalid('warehouseId') || null"
+          aria-describedby="warehouseId-error"
+        >
+          <option [ngValue]="null" disabled>Choose…</option>
+          @for (warehouse of warehouses(); track warehouse.id) {
+            <option [ngValue]="warehouse.id">{{ warehouse.name }}</option>
+          }
+        </select>
+        @if (invalid('warehouseId')) {
+          <p id="warehouseId-error" class="field-error">Choose a warehouse.</p>
+        }
+      </div>
+    }
+
+    <fieldset>
+      <legend class="field-label mb-1.5">What do you do?</legend>
+      <div class="flex flex-row flex-wrap gap-5">
+        <label class="flex flex-row items-center gap-2 text-sm text-stone-700">
+          <input
+            type="radio"
+            formControlName="direction"
+            value="add"
+            class="size-4 accent-brand-600"
+          />
+          Add stock
+        </label>
+        <label class="flex flex-row items-center gap-2 text-sm text-stone-700">
+          <input
+            type="radio"
+            formControlName="direction"
+            value="remove"
+            class="size-4 accent-brand-600"
+          />
+          Remove stock
+        </label>
+      </div>
+    </fieldset>
+
+    <div class="flex flex-col gap-1.5">
+      <label for="quantity" class="field-label">Quantity</label>
+      <input
+        id="quantity"
+        type="number"
+        min="0"
+        step="any"
+        inputmode="decimal"
+        formControlName="quantity"
+        class="field-input"
+        [attr.aria-invalid]="invalid('quantity') || null"
+        aria-describedby="quantity-error quantity-after"
+      />
+      @if (invalid('quantity')) {
+        <p id="quantity-error" class="field-error">
+          Enter a number above 0, with 3 decimals at most.
+        </p>
+      }
+      @if (level(); as level) {
+        <p id="quantity-after" class="text-xs text-stone-500">
+          On hand: {{ level.quantityOnHand | number: '1.0-3' }}
+          @if (after() !== null) {
+            → {{ after() | number: '1.0-3' }}
+          }
+        </p>
+      }
+    </div>
+
+    <div class="flex flex-col gap-1.5">
+      <label for="note" class="field-label">Reason</label>
+      <input
+        id="note"
+        type="text"
+        formControlName="note"
+        autocomplete="off"
+        placeholder="First count, broken, lost…"
+        class="field-input"
+        [attr.aria-invalid]="invalid('note') || null"
+        aria-describedby="note-error"
+      />
+      @if (invalid('note')) {
+        <p id="note-error" class="field-error">Enter a reason (255 characters at most).</p>
+      }
+    </div>
+
+    @if (error()) {
+      <p class="alert-error" role="alert">{{ error() }}</p>
+    }
+
+    <div class="flex flex-row justify-end gap-2">
+      <button type="button" class="btn-secondary" (click)="close()">Cancel</button>
+      <button type="submit" class="btn-dark" [disabled]="saving()">
+        {{ saving() ? 'Saving…' : 'Save' }}
+      </button>
+    </div>
+  </form>
+</dialog>

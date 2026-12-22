@@ -1,0 +1,60 @@
+<app-page-header title="Stock levels" description="What is on the shelf now.">
+  @if (isAdmin()) {
+    <button type="button" class="btn-dark" (click)="open('new')">
+      <app-icon name="plus" class="size-4" /> Adjust stock
+    </button>
+  }
+</app-page-header>
+
+@if (notice()) {
+  <p class="alert-success" role="status">{{ notice() }}</p>
+}
+
+<app-data-table [state]="table" [columns]="columns()" emptyText="No stock yet.">
+  <ng-template appCell="productName" [appCellOf]="table" let-level>
+    <span class="font-medium text-stone-900">{{ level.productName }}</span>
+    <!-- the warehouse column is hidden on a phone -->
+    <span class="block text-xs text-stone-500 sm:hidden">{{ level.warehouseName }}</span>
+  </ng-template>
+
+  <ng-template appCell="warehouseName" [appCellOf]="table" let-level>{{
+    level.warehouseName
+  }}</ng-template>
+
+  <ng-template appCell="quantityOnHand" [appCellOf]="table" let-level>
+    <span class="tabular-nums">{{ level.quantityOnHand | number: '1.0-3' }}</span>
+  </ng-template>
+
+  <ng-template appCell="quantityReserved" [appCellOf]="table" let-level>
+    <span class="tabular-nums">{{ level.quantityReserved | number: '1.0-3' }}</span>
+  </ng-template>
+
+  <ng-template appCell="available" [appCellOf]="table" let-level>
+    @if (level.available > 0) {
+      <span class="font-medium text-stone-900 tabular-nums">{{
+        level.available | number: '1.0-3'
+      }}</span>
+    } @else {
+      <span class="badge badge-red">None</span>
+    }
+  </ng-template>
+
+  <ng-template appCell="actions" [appCellOf]="table" let-level>
+    <button
+      type="button"
+      class="link"
+      [attr.aria-label]="'Adjust ' + level.productName + ' in ' + level.warehouseName"
+      (click)="open(level)"
+    >
+      Adjust
+    </button>
+  </ng-template>
+</app-data-table>
+
+@if (adjusting(); as what) {
+  <app-stock-adjust-dialog
+    [level]="what === 'new' ? null : what"
+    (saved)="saved($event)"
+    (closed)="adjusting.set(null)"
+  />
+}
