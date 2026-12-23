@@ -5,6 +5,25 @@ import { Page, PageQuery, toParams } from '../../shared/table/table.models';
 
 // The same shapes as the JournalEntry DTOs in the backend
 
+export type JournalSource =
+  'CUSTOMER_INVOICE' | 'CUSTOMER_PAYMENT' | 'SUPPLIER_BILL' | 'SUPPLIER_PAYMENT';
+
+// The page of the document that wrote an entry.
+// cancel = what to cancel to take the entry back; an invoice can't be cancelled.
+export const JOURNAL_SOURCES: Record<
+  JournalSource,
+  { label: string; path: string; cancel: string | null }
+> = {
+  CUSTOMER_INVOICE: { label: 'Customer invoice', path: '/invoices', cancel: null },
+  CUSTOMER_PAYMENT: { label: 'Customer payment', path: '/payments', cancel: 'the payment' },
+  SUPPLIER_BILL: { label: 'Supplier bill', path: '/supplier-bills', cancel: 'the bill' },
+  SUPPLIER_PAYMENT: {
+    label: 'Supplier payment',
+    path: '/supplier-payments',
+    cancel: 'the payment',
+  },
+};
+
 // one row of the list
 export interface JournalEntrySummary {
   id: number;
@@ -15,6 +34,8 @@ export interface JournalEntrySummary {
 }
 
 export interface JournalEntry extends JournalEntrySummary {
+  sourceType: JournalSource | null; // null = a person wrote it
+  sourceId: number | null;
   reversalOfId: number | null; // the entry this one takes back
   reversalOfNumber: string | null;
   reversedById: number | null; // the entry that takes this one back

@@ -30,7 +30,7 @@
   }
 
   <section class="card p-5 sm:p-6" aria-label="Entry">
-    <dl class="grid grid-cols-2 gap-x-6 gap-y-5 text-sm">
+    <dl class="grid grid-cols-2 gap-x-6 gap-y-5 text-sm md:grid-cols-3">
       <div class="flex flex-col gap-1">
         <dt class="text-stone-500">Date</dt>
         <dd class="text-stone-900">{{ entry.entryDate | date: 'd MMM y' }}</dd>
@@ -41,6 +41,14 @@
           {{ entry.createdBy }}, {{ entry.createdAt | date: 'd MMM y, HH:mm' }}
         </dd>
       </div>
+      @if (source(); as source) {
+        <div class="flex flex-col gap-1">
+          <dt class="text-stone-500">Written for</dt>
+          <dd>
+            <a [routerLink]="[source.path, entry.sourceId]" class="link">{{ source.label }}</a>
+          </dd>
+        </div>
+      }
     </dl>
   </section>
 
@@ -81,9 +89,17 @@
     </table>
   </section>
 
-  <p class="field-hint">
-    An entry can't be changed or deleted. If something is wrong, reverse it and write a new one.
-  </p>
+  @if (!entry.reversedById && !entry.reversalOfId) {
+    <p class="field-hint">
+      @if (source()?.cancel; as document) {
+        The app wrote this entry. To take it back, cancel {{ document }}.
+      } @else if (source()) {
+        The app wrote this entry for the invoice, so it can't be reversed here.
+      } @else {
+        An entry can't be changed or deleted. If something is wrong, reverse it and write a new one.
+      }
+    </p>
+  }
 
   @if (reversing()) {
     <app-journal-entry-reverse-dialog

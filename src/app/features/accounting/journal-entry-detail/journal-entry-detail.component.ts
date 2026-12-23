@@ -14,7 +14,7 @@ import { Router, RouterLink } from '@angular/router';
 import { errorMessage } from '../../../core/auth/api-error';
 import { AuthService } from '../../../core/auth/auth.service';
 import { PageHeaderComponent } from '../../../shared/components/page-header.component';
-import { JournalEntriesApi, JournalEntry } from '../journal-entries.api';
+import { JOURNAL_SOURCES, JournalEntriesApi, JournalEntry } from '../journal-entries.api';
 import { JournalEntryReverseDialogComponent } from '../journal-entry-reverse-dialog/journal-entry-reverse-dialog.component';
 
 @Component({
@@ -48,9 +48,16 @@ export class JournalEntryDetailComponent {
     return (
       this.auth.roles().includes('ADMIN') &&
       entry !== null &&
+      entry.sourceType === null && // the app wrote it: it follows its document
       entry.reversalOfId === null &&
       entry.reversedById === null
     );
+  });
+
+  // the document that wrote this entry, or null when a person wrote it
+  protected readonly source = computed(() => {
+    const type = this.entry()?.sourceType;
+    return type ? JOURNAL_SOURCES[type] : null;
   });
 
   private readonly version = signal(0); // +1 = read the same entry again
