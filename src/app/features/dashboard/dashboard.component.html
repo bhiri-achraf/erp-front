@@ -29,7 +29,8 @@
         empty="No customer is late."
         [rows]="lateInvoices()"
         listLink="/invoices"
-        listLabel="All invoices"
+        [listParams]="money.lateInvoices.count > 0 ? { filter: 'LATE' } : {}"
+        [listLabel]="money.lateInvoices.count > 0 ? 'All late' : 'All invoices'"
       />
       <app-attention-card
         title="Bills to pay"

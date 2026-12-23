@@ -8,6 +8,14 @@ import { CustomerRefundSummary } from './customer-refunds.api';
 
 // The same shapes as the CustomerInvoice DTOs in the backend
 
+// what the list can show: computed by the backend, so it's not the same as the status
+export type InvoiceFilter = 'OPEN' | 'LATE' | 'SETTLED' | 'TO_REFUND';
+
+export interface InvoiceFilters {
+  search: string;
+  filter: InvoiceFilter | '';
+}
+
 export type InvoiceStatus = 'UNPAID' | 'PARTIALLY_PAID' | 'PAID' | 'CREDITED' | 'TO_REFUND';
 
 // one row of the list
@@ -82,7 +90,7 @@ export interface CustomerInvoiceRequest {
 export class CustomerInvoicesApi {
   private readonly http = inject(HttpClient);
 
-  findAll(query: PageQuery): Observable<Page<CustomerInvoiceSummary>> {
+  findAll(query: PageQuery & InvoiceFilters): Observable<Page<CustomerInvoiceSummary>> {
     return this.http.get<Page<CustomerInvoiceSummary>>('/api/customer-invoices', {
       params: toParams(query),
     });
