@@ -2,7 +2,13 @@
   <app-page-header
     [title]="delivery.number"
     [crumbs]="[{ label: 'Deliveries', link: '/deliveries' }, { label: delivery.number }]"
-  />
+  >
+    @if (canReturn()) {
+      <a [routerLink]="['/deliveries', delivery.id, 'return']" class="btn-secondary"
+        >Return goods</a
+      >
+    }
+  </app-page-header>
 
   @if (notice) {
     <p class="alert-success" role="status">{{ notice }}</p>
@@ -54,6 +60,9 @@
           <tr>
             <th scope="col">Product</th>
             <th scope="col" class="text-right">Delivered</th>
+            @if (somethingBack()) {
+              <th scope="col" class="text-right">Came back</th>
+            }
           </tr>
         </thead>
         <tbody>
@@ -66,6 +75,11 @@
               <td class="text-right text-stone-900 tabular-nums">
                 {{ line.quantity | number: '1.0-3' }}
               </td>
+              @if (somethingBack()) {
+                <td class="text-right tabular-nums">
+                  {{ line.returnedQty > 0 ? (line.returnedQty | number: '1.0-3') : '—' }}
+                </td>
+              }
             </tr>
           }
         </tbody>

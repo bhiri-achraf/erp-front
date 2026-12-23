@@ -34,6 +34,7 @@ export class StockMovementListComponent {
   protected readonly types: Record<StockType, { label: string; badge: string }> = {
     RECEIPT: { label: 'Receipt', badge: 'badge-green' },
     DELIVERY: { label: 'Delivery', badge: 'badge-brand' },
+    RETURN: { label: 'Return', badge: 'badge-amber' },
     ADJUSTMENT: { label: 'Adjustment', badge: 'badge-stone' },
   };
 }

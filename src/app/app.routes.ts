@@ -182,6 +182,31 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'deliveries/:id/return',
+        title: 'Return goods · ERP',
+        canActivate: [roleGuard('ADMIN')],
+        loadComponent: () =>
+          import('./features/sales/return-form/return-form.component').then(
+            (m) => m.ReturnFormComponent,
+          ),
+      },
+      {
+        path: 'returns/:id',
+        title: 'Return · ERP',
+        loadComponent: () =>
+          import('./features/sales/return-detail/return-detail.component').then(
+            (m) => m.ReturnDetailComponent,
+          ),
+      },
+      {
+        path: 'returns',
+        title: 'Returns · ERP',
+        loadComponent: () =>
+          import('./features/sales/return-list/return-list.component').then(
+            (m) => m.ReturnListComponent,
+          ),
+      },
+      {
         path: 'deliveries/:id',
         title: 'Delivery · ERP',
         loadComponent: () =>

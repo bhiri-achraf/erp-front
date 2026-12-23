@@ -1,0 +1,126 @@
+<app-page-header
+  title="Return goods"
+  description="Write what came back. The stock goes up when you save."
+  [crumbs]="[
+    { label: 'Deliveries', link: '/deliveries' },
+    { label: delivery()?.number ?? 'Delivery', link: '/deliveries/' + id() },
+    { label: 'Return goods' },
+  ]"
+/>
+
+@if (loadError()) {
+  <p class="alert-error" role="alert">{{ loadError() }}</p>
+  <div><a [routerLink]="['/deliveries', id()]" class="btn-secondary">Back to the delivery</a></div>
+} @else if (delivery(); as delivery) {
+  <form [formGroup]="form" (ngSubmit)="submit()" class="flex flex-col gap-6" novalidate>
+    <section class="card grid gap-5 p-5 sm:grid-cols-2 sm:p-6" aria-label="Return">
+      <dl class="grid grid-cols-2 gap-5 text-sm sm:col-span-2">
+        <div class="flex flex-col gap-1">
+          <dt class="text-stone-500">Customer</dt>
+          <dd class="font-medium text-stone-900">{{ delivery.customerName }}</dd>
+        </div>
+        <div class="flex flex-col gap-1">
+          <dt class="text-stone-500">Goes back to</dt>
+          <dd class="font-medium text-stone-900">{{ delivery.warehouseName }}</dd>
+        </div>
+      </dl>
+
+      <div class="flex flex-col gap-1.5">
+        <label for="returnDate" class="field-label">Came back on</label>
+        <input
+          id="returnDate"
+          type="date"
+          formControlName="returnDate"
+          [min]="delivery.deliveryDate"
+          [max]="today"
+          class="field-input"
+          [attr.aria-invalid]="invalid(form.controls.returnDate) || null"
+          aria-describedby="returnDate-error"
+        />
+        @if (invalid(form.controls.returnDate)) {
+          <p id="returnDate-error" class="field-error">
+            Choose a day from {{ delivery.deliveryDate | date: 'd MMM y' }} (the delivery) to today.
+          </p>
+        }
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <label for="reason" class="field-label">Reason</label>
+        <input
+          id="reason"
+          type="text"
+          autocomplete="off"
+          formControlName="reason"
+          placeholder="Broken, wrong product…"
+          class="field-input"
+          [attr.aria-invalid]="invalid(form.controls.reason) || null"
+          aria-describedby="reason-error"
+        />
+        @if (invalid(form.controls.reason)) {
+          <p id="reason-error" class="field-error">Enter a reason (255 characters at most).</p>
+        }
+      </div>
+    </section>
+
+    <section class="card flex flex-col" aria-labelledby="lines-title">
+      <div class="flex flex-col gap-1 px-5 pt-5 sm:px-6">
+        <h2 id="lines-title" class="text-base font-semibold text-stone-900">What comes back</h2>
+        <p class="field-hint">Leave 0 for what the customer keeps. A service can't come back.</p>
+      </div>
+      <ul formArrayName="quantities" class="flex flex-col divide-y divide-stone-200">
+        @for (line of openLines(); track line.id; let i = $index) {
+          <li class="grid items-start gap-4 p-5 sm:grid-cols-[minmax(0,1fr)_12rem] sm:px-6">
+            <div class="flex flex-col gap-1 text-sm">
+              <span class="font-medium text-stone-900">{{ line.description }}</span>
+              <span class="text-xs text-stone-500">{{ line.sku }}</span>
+              <span class="text-stone-600 tabular-nums">
+                {{ line.quantity | number: '1.0-3' }} delivered{{
+                  line.returnedQty > 0
+                    ? ', ' + (line.returnedQty | number: '1.0-3') + ' already back'
+                    : ''
+                }}
+              </span>
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <label [for]="'quantity-' + i" class="field-label">
+                Comes back<span class="sr-only">: {{ line.description }}</span>
+              </label>
+              <input
+                [id]="'quantity-' + i"
+                type="number"
+                min="0"
+                step="any"
+                inputmode="decimal"
+                [formControlName]="i"
+                class="field-input"
+                [attr.aria-invalid]="invalid(quantities.at(i)) || null"
+                [attr.aria-describedby]="'quantity-error-' + i"
+              />
+              @if (invalid(quantities.at(i))) {
+                <p [id]="'quantity-error-' + i" class="field-error">
+                  From 0 to {{ line.remaining | number: '1.0-3' }}, with 3 decimals at most.
+                </p>
+              }
+            </div>
+          </li>
+        }
+      </ul>
+    </section>
+
+    @if (quantities.hasError('nothing') && quantities.touched) {
+      <p class="alert-error" role="alert">Write at least one quantity.</p>
+    }
+    @if (error()) {
+      <p class="alert-error" role="alert">{{ error() }}</p>
+    }
+
+    <div class="flex flex-row justify-end gap-2">
+      <a [routerLink]="['/deliveries', delivery.id]" class="btn-secondary">Cancel</a>
+      <button type="submit" class="btn-dark" [disabled]="saving()">
+        {{ saving() ? 'Saving…' : 'Save return' }}
+      </button>
+    </div>
+  </form>
+} @else {
+  <p class="text-sm text-stone-500" role="status">Loading…</p>
+}
