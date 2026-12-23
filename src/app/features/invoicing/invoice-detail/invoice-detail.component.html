@@ -3,8 +3,13 @@
     [title]="invoice.number"
     [crumbs]="[{ label: 'Invoices', link: '/invoices' }, { label: invoice.number }]"
   >
-    @if (canPay()) {
+    @if (canCredit()) {
       <a [routerLink]="['/invoices', invoice.id, 'credit']" class="btn-secondary">Credit note</a>
+    }
+    @if (canRefund()) {
+      <a [routerLink]="['/invoices', invoice.id, 'refund']" class="btn-dark">Record refund</a>
+    }
+    @if (canPay()) {
       <a
         routerLink="/payments/new"
         [queryParams]="{ customerId: invoice.customerId, invoiceId: invoice.id }"
@@ -143,16 +148,27 @@
           <dd>{{ invoice.amountCredited | number: '1.3-3' }}</dd>
         </div>
       }
+      @if (invoice.amountRefunded > 0) {
+        <div class="flex flex-row justify-between gap-4">
+          <dt class="text-stone-500">Refunded</dt>
+          <dd>{{ invoice.amountRefunded | number: '1.3-3' }}</dd>
+        </div>
+      }
       <div class="flex flex-row justify-between gap-4 font-semibold text-stone-900">
-        <dt>Left to pay</dt>
-        <dd>{{ invoice.remaining | number: '1.3-3' }}</dd>
+        @if (invoice.remaining < 0) {
+          <dt>To give back</dt>
+          <dd>{{ -invoice.remaining | number: '1.3-3' }}</dd>
+        } @else {
+          <dt>Left to pay</dt>
+          <dd>{{ invoice.remaining | number: '1.3-3' }}</dd>
+        }
       </div>
     </dl>
   </section>
 
   <p class="field-hint">
     An invoice can't be changed: the customer already has it.
-    @if (invoice.remaining > 0) {
+    @if (invoice.amountCredited < invoice.total) {
       If something is wrong, write a credit note.
     }
   </p>

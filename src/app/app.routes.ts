@@ -247,6 +247,31 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'invoices/:id/refund',
+        title: 'Record refund · ERP',
+        canActivate: [roleGuard('ADMIN')],
+        loadComponent: () =>
+          import('./features/invoicing/refund-form/refund-form.component').then(
+            (m) => m.RefundFormComponent,
+          ),
+      },
+      {
+        path: 'refunds/:id',
+        title: 'Refund · ERP',
+        loadComponent: () =>
+          import('./features/invoicing/refund-detail/refund-detail.component').then(
+            (m) => m.RefundDetailComponent,
+          ),
+      },
+      {
+        path: 'refunds',
+        title: 'Refunds · ERP',
+        loadComponent: () =>
+          import('./features/invoicing/refund-list/refund-list.component').then(
+            (m) => m.RefundListComponent,
+          ),
+      },
+      {
         path: 'invoices/:id',
         title: 'Invoice · ERP',
         loadComponent: () =>

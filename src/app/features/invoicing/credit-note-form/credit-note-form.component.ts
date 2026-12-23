@@ -1,4 +1,4 @@
-import { DecimalPipe } from '@angular/common';
+import { DecimalPipe, formatNumber } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -73,16 +73,18 @@ export class CreditNoteFormComponent implements OnInit {
     return creditTotals(this.openLines().map((line, i) => ({ ...line, quantity: typed[i] ?? 0 })));
   });
 
-  // the customer paid a part, so we can't take back that much
-  protected readonly tooMuch = computed(
-    () => (this.totals()?.total ?? 0) > (this.invoice()?.remaining ?? 0),
-  );
+  // What we will owe the customer, because they already paid. 0 = nothing
+  protected readonly toGiveBack = computed(() => {
+    const total = this.totals()?.total ?? 0;
+    const remaining = this.invoice()?.remaining ?? 0;
+    return total > 0 ? Math.max(0, Number((total - remaining).toFixed(3))) : 0;
+  });
 
   ngOnInit(): void {
     this.invoicesApi.findOne(this.id()).subscribe({
       next: (invoice) => {
-        if (invoice.remaining === 0) {
-          this.loadError.set(`${invoice.number} has nothing left to pay, so there is no credit.`);
+        if (invoice.amountCredited === invoice.total) {
+          this.loadError.set(`${invoice.number} has nothing left to credit.`);
           return;
         }
         const open = invoice.lines
@@ -117,11 +119,18 @@ export class CreditNoteFormComponent implements OnInit {
   }
 
   protected submit(): void {
-    if (this.form.invalid || this.tooMuch()) {
+    if (this.saving()) {
+      return; // a double-click must not save it twice
+    }
+    if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
     }
     const { reason, quantities } = this.form.getRawValue();
+    const toGiveBack = this.toGiveBack();
+    const reminder = toGiveBack
+      ? ` You now owe the customer ${formatNumber(toGiveBack, 'en-US', '1.3-3')}: open the invoice to record the refund.`
+      : '';
     this.saving.set(true);
     this.error.set(null);
     this.api
@@ -136,7 +145,7 @@ export class CreditNoteFormComponent implements OnInit {
       .subscribe({
         next: (note) =>
           this.router.navigate(['/credit-notes', note.id], {
-            state: { notice: `${note.number} is saved.` },
+            state: { notice: `${note.number} is saved.${reminder}` },
           }),
         error: (err) => {
           this.saving.set(false);

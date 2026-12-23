@@ -6,7 +6,12 @@ import { Page, PageQuery, toParams } from '../../shared/table/table.models';
 // The same shapes as the JournalEntry DTOs in the backend
 
 export type JournalSource =
-  'CUSTOMER_INVOICE' | 'CUSTOMER_PAYMENT' | 'CREDIT_NOTE' | 'SUPPLIER_BILL' | 'SUPPLIER_PAYMENT';
+  | 'CUSTOMER_INVOICE'
+  | 'CUSTOMER_PAYMENT'
+  | 'CREDIT_NOTE'
+  | 'CUSTOMER_REFUND'
+  | 'SUPPLIER_BILL'
+  | 'SUPPLIER_PAYMENT';
 
 // The page of the document that wrote an entry.
 // undo = how to take the entry back.
@@ -26,6 +31,11 @@ export const JOURNAL_SOURCES: Record<JournalSource, { label: string; path: strin
       label: 'Customer payment',
       path: '/payments',
       undo: 'To take it back, cancel the payment.',
+    },
+    CUSTOMER_REFUND: {
+      label: 'Refund',
+      path: '/refunds',
+      undo: 'To take it back, cancel the refund.',
     },
     SUPPLIER_BILL: {
       label: 'Supplier bill',

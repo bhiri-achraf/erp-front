@@ -74,6 +74,7 @@ export const MENU: MenuSection[] = [
           { label: 'Invoices', path: '/invoices' },
           { label: 'Credit notes', path: '/credit-notes' },
           { label: 'Payments', path: '/payments' },
+          { label: 'Refunds', path: '/refunds' },
         ],
       },
       {
