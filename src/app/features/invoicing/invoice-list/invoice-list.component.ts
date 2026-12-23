@@ -6,6 +6,7 @@ import { CellDirective } from '../../../shared/table/cell.directive';
 import { DataTableComponent } from '../../../shared/table/data-table.component';
 import { TableState } from '../../../shared/table/table-state';
 import { TableColumn } from '../../../shared/table/table.models';
+import { InvoiceStatusComponent } from '../invoice-status.component';
 import { CustomerInvoiceSummary, CustomerInvoicesApi } from '../customer-invoices.api';
 
 @Component({
@@ -17,6 +18,7 @@ import { CustomerInvoiceSummary, CustomerInvoicesApi } from '../customer-invoice
     PageHeaderComponent,
     DataTableComponent,
     CellDirective,
+    InvoiceStatusComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './invoice-list.component.html',
@@ -37,5 +39,6 @@ export class InvoiceListComponent {
     { key: 'issueDate', label: 'Date', sortable: true, class: 'max-md:hidden' },
     { key: 'dueDate', label: 'Due', sortable: true, class: 'max-sm:hidden' },
     { key: 'total', label: 'Total', sortable: true },
+    { key: 'status', label: 'Status', class: 'max-sm:hidden' },
   ];
 }

@@ -188,6 +188,23 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'payments/new',
+        title: 'Record payment · ERP',
+        canActivate: [roleGuard('ADMIN')],
+        loadComponent: () =>
+          import('./features/invoicing/payment-form/payment-form.component').then(
+            (m) => m.PaymentFormComponent,
+          ),
+      },
+      {
+        path: 'payments/:id',
+        title: 'Payment · ERP',
+        loadComponent: () =>
+          import('./features/invoicing/payment-detail/payment-detail.component').then(
+            (m) => m.PaymentDetailComponent,
+          ),
+      },
+      {
         path: 'payments',
         title: 'Payments · ERP',
         loadComponent: () =>

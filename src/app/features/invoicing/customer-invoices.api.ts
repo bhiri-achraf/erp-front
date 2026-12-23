@@ -5,6 +5,8 @@ import { Page, PageQuery, toParams } from '../../shared/table/table.models';
 
 // The same shapes as the CustomerInvoice DTOs in the backend
 
+export type InvoiceStatus = 'UNPAID' | 'PARTIALLY_PAID' | 'PAID';
+
 // one row of the list
 export interface CustomerInvoiceSummary {
   id: number;
@@ -15,6 +17,10 @@ export interface CustomerInvoiceSummary {
   issueDate: string; // 2026-12-22
   dueDate: string;
   total: number;
+  amountPaid: number;
+  remaining: number;
+  status: InvoiceStatus;
+  overdue: boolean; // the due date is passed and something is left to pay
 }
 
 export interface CustomerInvoiceLine {
@@ -31,6 +37,7 @@ export interface CustomerInvoiceLine {
 }
 
 export interface CustomerInvoice extends CustomerInvoiceSummary {
+  customerId: number;
   customerTaxId: string | null;
   customerAddress: string | null;
   subtotal: number;
@@ -55,6 +62,13 @@ export class CustomerInvoicesApi {
   findAll(query: PageQuery): Observable<Page<CustomerInvoiceSummary>> {
     return this.http.get<Page<CustomerInvoiceSummary>>('/api/customer-invoices', {
       params: toParams(query),
+    });
+  }
+
+  // everything a customer still has to pay, the oldest first
+  findOpen(customerId: number): Observable<CustomerInvoiceSummary[]> {
+    return this.http.get<CustomerInvoiceSummary[]>('/api/customer-invoices/open', {
+      params: { customerId },
     });
   }
 
