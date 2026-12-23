@@ -2,6 +2,9 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { Page, PageQuery, toParams } from '../../shared/table/table.models';
+import { CustomerInvoiceSummary } from '../invoicing/customer-invoices.api';
+import { CustomerReturnSummary } from './customer-returns.api';
+import { DeliverySummary } from './deliveries.api';
 
 // The same shapes as the DTOs of sales in the backend
 
@@ -50,6 +53,13 @@ export interface SalesOrder extends SalesOrderSummary {
   lines: SalesOrderLine[];
 }
 
+// everything that was made from one order
+export interface SalesOrderDocuments {
+  deliveries: DeliverySummary[];
+  returns: CustomerReturnSummary[];
+  invoices: CustomerInvoiceSummary[];
+}
+
 export interface SalesOrderLineRequest {
   productId: number;
   quantity: number;
@@ -84,6 +94,10 @@ export class SalesOrdersApi {
 
   findOne(id: number): Observable<SalesOrder> {
     return this.http.get<SalesOrder>(`/api/sales-orders/${id}`);
+  }
+
+  findDocuments(id: number): Observable<SalesOrderDocuments> {
+    return this.http.get<SalesOrderDocuments>(`/api/sales-orders/${id}/documents`);
   }
 
   create(request: SalesOrderRequest): Observable<SalesOrder> {
