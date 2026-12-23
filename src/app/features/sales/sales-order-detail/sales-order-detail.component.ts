@@ -14,6 +14,8 @@ import { errorMessage } from '../../../core/auth/api-error';
 import { AuthService } from '../../../core/auth/auth.service';
 import { PageHeaderComponent } from '../../../shared/components/page-header.component';
 import { InvoiceDialogComponent } from '../../invoicing/invoice-dialog/invoice-dialog.component';
+import { CustomerCredit, CustomerCreditApi } from '../customer-credit.api';
+import { CustomerCreditComponent } from '../customer-credit/customer-credit.component';
 import {
   SalesAction,
   SalesActionDialogComponent,
@@ -27,6 +29,7 @@ import { SalesStatusComponent } from '../sales-status.component';
     DatePipe,
     DecimalPipe,
     RouterLink,
+    CustomerCreditComponent,
     InvoiceDialogComponent,
     PageHeaderComponent,
     SalesActionDialogComponent,
@@ -38,12 +41,14 @@ import { SalesStatusComponent } from '../sales-status.component';
 })
 export class SalesOrderDetailComponent implements OnInit {
   private readonly api = inject(SalesOrdersApi);
+  private readonly creditApi = inject(CustomerCreditApi);
   private readonly auth = inject(AuthService);
 
   // :id of the address
   readonly id = input.required({ transform: numberAttribute });
 
   protected readonly order = signal<SalesOrder | null>(null);
+  protected readonly credit = signal<CustomerCredit | null>(null);
   protected readonly error = signal<string | null>(null);
   protected readonly notice = signal<string | null>(
     inject(Router).currentNavigation()?.extras.state?.['notice'] ?? null,
@@ -97,8 +102,21 @@ export class SalesOrderDetailComponent implements OnInit {
 
   private load(): void {
     this.api.findOne(this.id()).subscribe({
-      next: (order) => this.order.set(order),
+      next: (order) => {
+        this.order.set(order);
+        if (order.status === 'DRAFT') {
+          this.loadCredit(order.customerId);
+        }
+      },
       error: (err) => this.error.set(errorMessage(err)),
+    });
+  }
+
+  // only extra information: without it the page still works, and the backend checks the limit
+  private loadCredit(customerId: number): void {
+    this.creditApi.findOne(customerId).subscribe({
+      next: (credit) => this.credit.set(credit),
+      error: () => this.credit.set(null),
     });
   }
 }

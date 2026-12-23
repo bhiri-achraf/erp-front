@@ -1,0 +1,34 @@
+@if (tooMuch()) {
+  <p class="alert-error" role="status">
+    This order is over the customer's credit limit, so it can't be confirmed now. Wait for a
+    payment, make the order smaller, or raise the limit in Partners.
+  </p>
+}
+@if (credit().creditLimit !== null) {
+  <section class="card p-5 sm:p-6" aria-labelledby="credit-title">
+    <h2 id="credit-title" class="text-base font-semibold text-stone-900">Customer credit</h2>
+    <dl class="mt-4 grid grid-cols-2 gap-x-6 gap-y-5 text-sm md:grid-cols-4">
+      <div class="flex flex-col gap-1">
+        <dt class="text-stone-500">Limit</dt>
+        <dd class="tabular-nums text-stone-900">{{ credit().creditLimit | number: '1.3-3' }}</dd>
+      </div>
+      <div class="flex flex-col gap-1">
+        <dt class="text-stone-500">Unpaid invoices</dt>
+        <dd class="tabular-nums text-stone-900">{{ credit().unpaid | number: '1.3-3' }}</dd>
+      </div>
+      <div class="flex flex-col gap-1">
+        <dt class="text-stone-500">Orders not invoiced yet</dt>
+        <dd class="tabular-nums text-stone-900">{{ credit().notInvoiced | number: '1.3-3' }}</dd>
+      </div>
+      <div class="flex flex-col gap-1">
+        <dt class="text-stone-500">Available</dt>
+        <dd
+          class="font-medium tabular-nums"
+          [class]="tooMuch() ? 'text-red-700' : 'text-stone-900'"
+        >
+          {{ credit().available | number: '1.3-3' }}
+        </dd>
+      </div>
+    </dl>
+  </section>
+}
