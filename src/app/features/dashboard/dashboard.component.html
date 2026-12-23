@@ -1,6 +1,6 @@
 <app-page-header title="Dashboard" description="What needs your attention today." />
 
-@if (isAdmin) {
+@if (seesMoney) {
   @if (money(); as money) {
     <section class="card p-5 sm:p-6" aria-labelledby="sales-title">
       <h2 id="sales-title" class="text-base font-semibold text-stone-900">Sales</h2>

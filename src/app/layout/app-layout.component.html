@@ -196,6 +196,15 @@
       </div>
     </header>
 
+    @if (readOnly()) {
+      <p
+        class="border-b border-amber-200 bg-amber-50 px-4 py-2 text-center text-sm text-amber-900"
+        role="status"
+      >
+        Demo account: look around freely, changes are turned off.
+      </p>
+    }
+
     <main
       id="main"
       tabindex="-1"

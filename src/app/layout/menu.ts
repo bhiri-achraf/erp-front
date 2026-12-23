@@ -6,13 +6,13 @@ export interface MenuLink {
   label: string;
   icon: IconName;
   path: string;
-  role?: UserRole; // shown only to this role
+  roles?: UserRole[]; // shown only to these roles
 }
 
 export interface MenuGroup {
   label: string;
   icon: IconName;
-  children: { label: string; path: string; role?: UserRole }[];
+  children: { label: string; path: string; roles?: UserRole[] }[];
 }
 
 export type MenuItem = MenuLink | MenuGroup;
@@ -112,11 +112,11 @@ export const MENU: MenuSection[] = [
         label: 'HR',
         icon: 'customers',
         children: [
-          { label: 'Employees', path: '/employees', role: 'ADMIN' },
+          { label: 'Employees', path: '/employees', roles: ['ADMIN', 'VIEWER'] },
           { label: 'Departments', path: '/departments' },
         ],
       },
-      { label: 'Users', icon: 'shield', path: '/users', role: 'ADMIN' },
+      { label: 'Users', icon: 'shield', path: '/users', roles: ['ADMIN', 'VIEWER'] },
     ],
   },
 ];

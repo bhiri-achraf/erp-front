@@ -1,7 +1,9 @@
 <app-page-header title="Users" description="Who can log in, and their roles.">
-  <a routerLink="/users/new" class="btn-dark">
-    <app-icon name="plus" class="size-4" /> Create user
-  </a>
+  @if (isAdmin()) {
+    <a routerLink="/users/new" class="btn-dark">
+      <app-icon name="plus" class="size-4" /> Create user
+    </a>
+  }
 </app-page-header>
 
 @if (notice()) {

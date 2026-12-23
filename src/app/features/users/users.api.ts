@@ -21,9 +21,10 @@ export const ROLES: { value: UserRole; label: string; description: string }[] = 
   { value: 'PURCHASING', label: 'Purchasing', description: 'Suppliers and purchase orders' },
   { value: 'WAREHOUSE', label: 'Warehouse', description: 'Stock, receipts, deliveries' },
   { value: 'EMPLOYEE', label: 'Employee', description: 'Basic access' },
+  { value: 'VIEWER', label: 'Viewer', description: 'Sees everything, changes nothing' },
 ];
 
-// /api/users: the backend accepts only ADMIN
+// /api/users: the backend accepts only ADMIN (VIEWER can read)
 @Injectable({ providedIn: 'root' })
 export class UsersApi {
   private readonly http = inject(HttpClient);

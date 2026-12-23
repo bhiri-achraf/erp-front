@@ -24,7 +24,10 @@ import { dueText } from './due-text';
 export class DashboardComponent implements OnInit {
   private readonly api = inject(DashboardApi);
 
-  protected readonly isAdmin = inject(AuthService).roles().includes('ADMIN');
+  // the demo account sees the money too
+  protected readonly seesMoney = inject(AuthService)
+    .roles()
+    .some((role) => role === 'ADMIN' || role === 'VIEWER');
   protected readonly money = signal<MoneyOverview | null>(null);
   protected readonly work = signal<WorkOverview | null>(null);
   protected readonly moneyError = signal<string | null>(null);
@@ -86,7 +89,7 @@ export class DashboardComponent implements OnInit {
       next: (work) => this.work.set(work),
       error: (err) => this.workError.set(errorMessage(err)),
     });
-    if (this.isAdmin) {
+    if (this.seesMoney) {
       this.api.money().subscribe({
         next: (money) => this.money.set(money),
         error: (err) => this.moneyError.set(errorMessage(err)),

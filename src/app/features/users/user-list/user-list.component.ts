@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { switchMap } from 'rxjs';
 import { AuthService } from '../../../core/auth/auth.service';
@@ -32,6 +32,7 @@ export class UserListComponent {
   private readonly api = inject(UsersApi);
   private readonly auth = inject(AuthService);
   protected readonly me = this.auth.user;
+  protected readonly isAdmin = computed(() => this.auth.roles().includes('ADMIN'));
 
   // the green message; the create form sends the first one when it brings us here
   protected readonly notice = signal<string | undefined>(
@@ -50,7 +51,7 @@ export class UserListComponent {
     { key: 'roles', label: 'Roles' },
     { key: 'active', label: 'Account', class: 'max-sm:hidden' },
     { key: 'lastLoginAt', label: 'Last login', class: 'max-lg:hidden' },
-    { key: 'actions', label: 'Actions' },
+    ...(this.isAdmin() ? [{ key: 'actions', label: 'Actions' }] : []),
   ];
 
   protected edit(user: UserResponse): void {
