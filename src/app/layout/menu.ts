@@ -80,6 +80,7 @@ export const MENU: MenuSection[] = [
         icon: 'layers',
         children: [
           { label: 'Journal entries', path: '/journal-entries' },
+          { label: 'Trial balance', path: '/trial-balance' },
           { label: 'Chart of accounts', path: '/accounts' },
         ],
       },

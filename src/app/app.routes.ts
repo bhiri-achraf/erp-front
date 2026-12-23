@@ -288,6 +288,14 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'trial-balance',
+        title: 'Trial balance · ERP',
+        loadComponent: () =>
+          import('./features/accounting/trial-balance/trial-balance.component').then(
+            (m) => m.TrialBalanceComponent,
+          ),
+      },
+      {
         path: 'accounts',
         title: 'Chart of accounts · ERP',
         loadComponent: () =>
