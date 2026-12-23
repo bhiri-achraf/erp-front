@@ -1,0 +1,119 @@
+<app-page-header
+  title="Deliver goods"
+  description="Write what really left. The stock goes down when you save."
+  [crumbs]="[
+    { label: 'Sales orders', link: '/sales-orders' },
+    { label: order()?.number ?? 'Order', link: '/sales-orders/' + id() },
+    { label: 'Deliver goods' },
+  ]"
+/>
+
+@if (loadError()) {
+  <p class="alert-error" role="alert">{{ loadError() }}</p>
+  <div><a routerLink="/sales-orders" class="btn-secondary">Go to sales orders</a></div>
+} @else if (order(); as order) {
+  <form [formGroup]="form" (ngSubmit)="submit()" class="flex flex-col gap-6" novalidate>
+    <section class="card grid gap-5 p-5 sm:grid-cols-2 sm:p-6" aria-label="Delivery">
+      <dl class="grid grid-cols-2 gap-5 text-sm sm:col-span-2">
+        <div class="flex flex-col gap-1">
+          <dt class="text-stone-500">Customer</dt>
+          <dd class="font-medium text-stone-900">{{ order.customerName }}</dd>
+        </div>
+        <div class="flex flex-col gap-1">
+          <dt class="text-stone-500">Warehouse</dt>
+          <dd class="font-medium text-stone-900">{{ order.warehouseName }}</dd>
+        </div>
+      </dl>
+
+      <div class="flex flex-col gap-1.5">
+        <label for="deliveryDate" class="field-label">Delivered on</label>
+        <input
+          id="deliveryDate"
+          type="date"
+          formControlName="deliveryDate"
+          [max]="today"
+          class="field-input"
+          [attr.aria-invalid]="invalid(form.controls.deliveryDate) || null"
+          aria-describedby="deliveryDate-error"
+        />
+        @if (invalid(form.controls.deliveryDate)) {
+          <p id="deliveryDate-error" class="field-error">Choose today or a day before.</p>
+        }
+      </div>
+
+      <div class="flex flex-col gap-1.5 sm:col-span-2">
+        <label for="notes" class="field-label">Notes (optional)</label>
+        <textarea
+          id="notes"
+          rows="2"
+          formControlName="notes"
+          class="field-input"
+          [attr.aria-invalid]="invalid(form.controls.notes) || null"
+          aria-describedby="notes-error"
+        ></textarea>
+        @if (invalid(form.controls.notes)) {
+          <p id="notes-error" class="field-error">2000 characters at most.</p>
+        }
+      </div>
+    </section>
+
+    <section class="card flex flex-col" aria-labelledby="lines-title">
+      <div class="flex flex-col gap-1 px-5 pt-5 sm:px-6">
+        <h2 id="lines-title" class="text-base font-semibold text-stone-900">What leaves</h2>
+        <p class="field-hint">Put 0 for a product that doesn't leave now.</p>
+      </div>
+      <ul formArrayName="quantities" class="flex flex-col divide-y divide-stone-200">
+        @for (line of openLines(); track line.id; let i = $index) {
+          <li class="grid items-start gap-4 p-5 sm:grid-cols-[minmax(0,1fr)_12rem] sm:px-6">
+            <div class="flex flex-col gap-1 text-sm">
+              <span class="font-medium text-stone-900">{{ line.description }}</span>
+              <span class="text-xs text-stone-500">{{ line.sku }}</span>
+              <span class="text-stone-600 tabular-nums">
+                {{ line.deliveredQty | number: '1.0-3' }} of
+                {{ line.quantity | number: '1.0-3' }} delivered,
+                {{ line.remaining | number: '1.0-3' }} left
+              </span>
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <label [for]="'quantity-' + i" class="field-label">
+                Leaves now<span class="sr-only">: {{ line.description }}</span>
+              </label>
+              <input
+                [id]="'quantity-' + i"
+                type="number"
+                min="0"
+                step="any"
+                inputmode="decimal"
+                [formControlName]="i"
+                class="field-input"
+                [attr.aria-invalid]="invalid(quantities.at(i)) || null"
+                [attr.aria-describedby]="'quantity-error-' + i"
+              />
+              @if (invalid(quantities.at(i))) {
+                <p [id]="'quantity-error-' + i" class="field-error">
+                  From 0 to {{ line.remaining | number: '1.0-3' }}, with 3 decimals at most.
+                </p>
+              }
+            </div>
+          </li>
+        }
+      </ul>
+    </section>
+
+    @if (quantities.hasError('nothing') && quantities.touched) {
+      <p class="alert-error" role="alert">Write at least one quantity.</p>
+    }
+    @if (error()) {
+      <p class="alert-error" role="alert">{{ error() }}</p>
+    }
+
+    <div class="flex flex-row justify-end gap-2">
+      <a [routerLink]="['/sales-orders', order.id]" class="btn-secondary">Cancel</a>
+      <button type="submit" class="btn-dark" [disabled]="saving()">
+        {{ saving() ? 'Saving…' : 'Save delivery' }}
+      </button>
+    </div>
+  </form>
+} @else {
+  <p class="text-sm text-stone-500" role="status">Loading…</p>
+}

@@ -55,6 +55,10 @@ export class SalesOrderDetailComponent implements OnInit {
   protected readonly canCancel = computed(
     () => this.canEdit() || (this.isAdmin() && this.order()?.status === 'CONFIRMED'),
   );
+  protected readonly canDeliver = computed(() => {
+    const status = this.order()?.status;
+    return this.isAdmin() && (status === 'CONFIRMED' || status === 'PARTIALLY_DELIVERED');
+  });
 
   ngOnInit(): void {
     this.load();

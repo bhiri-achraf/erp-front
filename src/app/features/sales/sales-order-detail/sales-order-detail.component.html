@@ -10,6 +10,9 @@
       <a [routerLink]="['/sales-orders', order.id, 'edit']" class="btn-secondary">Edit</a>
       <button type="button" class="btn-dark" (click)="ask('confirm')">Confirm order</button>
     }
+    @if (canDeliver()) {
+      <a [routerLink]="['/sales-orders', order.id, 'deliver']" class="btn-dark">Deliver goods</a>
+    }
   </app-page-header>
 
   @if (notice()) {

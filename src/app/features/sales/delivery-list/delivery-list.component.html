@@ -1,0 +1,38 @@
+<app-page-header
+  title="Deliveries"
+  description="What really left. To deliver goods, open a confirmed sales order."
+>
+  <a routerLink="/sales-orders" class="btn-secondary">Sales orders</a>
+</app-page-header>
+
+<app-data-table [state]="table" [columns]="columns" emptyText="No deliveries yet.">
+  <ng-template appCell="number" [appCellOf]="table" let-delivery>
+    <a [routerLink]="['/deliveries', delivery.id]" class="link whitespace-nowrap">{{
+      delivery.number
+    }}</a>
+    <!-- the customer column is hidden on a phone -->
+    <span class="block text-xs text-stone-500 sm:hidden">{{ delivery.customerName }}</span>
+  </ng-template>
+
+  <ng-template appCell="orderNumber" [appCellOf]="table" let-delivery>
+    <a [routerLink]="['/sales-orders', delivery.salesOrderId]" class="link whitespace-nowrap">{{
+      delivery.orderNumber
+    }}</a>
+  </ng-template>
+
+  <ng-template appCell="customerName" [appCellOf]="table" let-delivery>{{
+    delivery.customerName
+  }}</ng-template>
+
+  <ng-template appCell="warehouseName" [appCellOf]="table" let-delivery>{{
+    delivery.warehouseName
+  }}</ng-template>
+
+  <ng-template appCell="deliveryDate" [appCellOf]="table" let-delivery>
+    <span class="whitespace-nowrap">{{ delivery.deliveryDate | date: 'd MMM y' }}</span>
+  </ng-template>
+
+  <ng-template appCell="createdBy" [appCellOf]="table" let-delivery>{{
+    delivery.createdBy
+  }}</ng-template>
+</app-data-table>

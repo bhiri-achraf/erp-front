@@ -123,6 +123,23 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'sales-orders/:id/deliver',
+        title: 'Deliver goods · ERP',
+        canActivate: [roleGuard('ADMIN')],
+        loadComponent: () =>
+          import('./features/sales/delivery-form/delivery-form.component').then(
+            (m) => m.DeliveryFormComponent,
+          ),
+      },
+      {
+        path: 'deliveries/:id',
+        title: 'Delivery · ERP',
+        loadComponent: () =>
+          import('./features/sales/delivery-detail/delivery-detail.component').then(
+            (m) => m.DeliveryDetailComponent,
+          ),
+      },
+      {
         path: 'deliveries',
         title: 'Deliveries · ERP',
         loadComponent: () =>
