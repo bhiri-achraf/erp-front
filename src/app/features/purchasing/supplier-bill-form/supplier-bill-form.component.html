@@ -1,0 +1,187 @@
+<app-page-header
+  title="Enter supplier bill"
+  description="Copy the supplier's paper. We compare it with the order and with what arrived."
+  [crumbs]="[
+    { label: 'Purchase orders', link: '/purchase-orders' },
+    { label: order()?.number ?? 'Order', link: '/purchase-orders/' + id() },
+    { label: 'Enter bill' },
+  ]"
+/>
+
+@if (loadError()) {
+  <p class="alert-error" role="alert">{{ loadError() }}</p>
+  <div><a routerLink="/purchase-orders" class="btn-secondary">Go to purchase orders</a></div>
+} @else if (order(); as order) {
+  <form [formGroup]="form" (ngSubmit)="submit()" class="flex flex-col gap-6" novalidate>
+    <section class="card grid gap-5 p-5 sm:grid-cols-2 sm:p-6" aria-label="Bill">
+      <dl class="flex flex-col gap-1 text-sm">
+        <dt class="text-stone-500">Supplier</dt>
+        <dd class="font-medium text-stone-900">{{ order.supplierName }}</dd>
+      </dl>
+
+      <div class="flex flex-col gap-1.5">
+        <label for="supplierReference" class="field-label">Bill number on the paper</label>
+        <input
+          id="supplierReference"
+          type="text"
+          autocomplete="off"
+          formControlName="supplierReference"
+          class="field-input"
+          [attr.aria-invalid]="invalid(form.controls.supplierReference) || null"
+          aria-describedby="supplierReference-error"
+        />
+        @if (invalid(form.controls.supplierReference)) {
+          <p id="supplierReference-error" class="field-error">
+            Write the supplier's bill number, 50 characters at most.
+          </p>
+        }
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <label for="billDate" class="field-label">Bill date</label>
+        <input
+          id="billDate"
+          type="date"
+          formControlName="billDate"
+          [max]="today"
+          class="field-input"
+          [attr.aria-invalid]="invalid(form.controls.billDate) || null"
+          aria-describedby="billDate-error"
+        />
+        @if (invalid(form.controls.billDate)) {
+          <p id="billDate-error" class="field-error">Choose today or a day before.</p>
+        }
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <label for="dueDate" class="field-label">Pay before (optional)</label>
+        <input
+          id="dueDate"
+          type="date"
+          formControlName="dueDate"
+          class="field-input"
+          [attr.aria-invalid]="form.hasError('dueBeforeBill') || null"
+          aria-describedby="dueDate-hint"
+        />
+        @if (form.hasError('dueBeforeBill')) {
+          <p id="dueDate-hint" class="field-error">This can't be before the bill date.</p>
+        } @else {
+          <p id="dueDate-hint" class="field-hint">Empty = this supplier's payment terms.</p>
+        }
+      </div>
+
+      <div class="flex flex-col gap-1.5 sm:col-span-2">
+        <label for="notes" class="field-label">Notes (optional)</label>
+        <textarea
+          id="notes"
+          rows="2"
+          formControlName="notes"
+          class="field-input"
+          [attr.aria-invalid]="invalid(form.controls.notes) || null"
+          aria-describedby="notes-error"
+        ></textarea>
+        @if (invalid(form.controls.notes)) {
+          <p id="notes-error" class="field-error">2000 characters at most.</p>
+        }
+      </div>
+    </section>
+
+    <section class="card flex flex-col" aria-labelledby="lines-title">
+      <div class="flex flex-col gap-1 px-5 pt-5 sm:px-6">
+        <h2 id="lines-title" class="text-base font-semibold text-stone-900">On the paper</h2>
+        <p class="field-hint">Put 0 for a product that isn't on this bill.</p>
+      </div>
+      <ul formArrayName="quantities" class="flex flex-col divide-y divide-stone-200">
+        @for (line of openLines(); track line.id; let i = $index) {
+          <li class="grid items-start gap-4 p-5 sm:grid-cols-[minmax(0,1fr)_12rem] sm:px-6">
+            <div class="flex flex-col gap-1 text-sm">
+              <span class="font-medium text-stone-900">{{ line.description }}</span>
+              <span class="text-xs text-stone-500">{{ line.sku }}</span>
+              <span class="text-stone-600 tabular-nums">
+                {{ line.toBill | number: '1.0-3' }} received and not billed, at
+                {{ line.unitPrice | number: '1.3-3' }} + {{ line.taxRate | number: '1.0-2' }}% tax
+              </span>
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <label [for]="'quantity-' + i" class="field-label">
+                Billed<span class="sr-only">: {{ line.description }}</span>
+              </label>
+              <input
+                [id]="'quantity-' + i"
+                type="number"
+                min="0"
+                step="any"
+                inputmode="decimal"
+                [formControlName]="i"
+                class="field-input"
+                [attr.aria-invalid]="invalid(quantities.at(i)) || null"
+                [attr.aria-describedby]="'quantity-error-' + i"
+              />
+              @if (invalid(quantities.at(i))) {
+                <p [id]="'quantity-error-' + i" class="field-error">
+                  From 0 to {{ line.toBill | number: '1.0-3' }}, with 3 decimals at most.
+                </p>
+              }
+            </div>
+          </li>
+        }
+      </ul>
+    </section>
+
+    <section class="card grid gap-5 p-5 sm:grid-cols-2 sm:p-6" aria-label="Total">
+      <dl class="flex flex-col gap-1 text-sm">
+        <dt class="text-stone-500">These goods at the order prices, with tax</dt>
+        <dd class="text-lg font-semibold tabular-nums text-stone-900">
+          @if (expected(); as expected) {
+            {{ expected.total | number: '1.3-3' }}
+          } @else {
+            —
+          }
+        </dd>
+      </dl>
+      <div class="flex flex-col gap-1.5">
+        <label for="total" class="field-label">Total on the paper, with tax</label>
+        <input
+          id="total"
+          type="number"
+          min="0"
+          step="any"
+          inputmode="decimal"
+          formControlName="total"
+          class="field-input"
+          [attr.aria-invalid]="invalid(form.controls.total) || null"
+          aria-describedby="total-error"
+        />
+        @if (invalid(form.controls.total)) {
+          <p id="total-error" class="field-error">
+            Write the total of the paper, with 3 decimals at most.
+          </p>
+        }
+      </div>
+      <div class="empty:hidden sm:col-span-2" aria-live="polite">
+        @if (different()) {
+          <p class="alert-info">
+            The two totals are different. Check the quantities. If the supplier used another price,
+            ask them for a corrected bill.
+          </p>
+        }
+      </div>
+    </section>
+
+    @if (quantities.hasError('nothing') && quantities.touched) {
+      <p class="alert-error" role="alert">Write at least one quantity.</p>
+    }
+    @if (error()) {
+      <p class="alert-error" role="alert">{{ error() }}</p>
+    }
+
+    <div class="flex flex-row justify-end gap-2">
+      <a [routerLink]="['/purchase-orders', order.id]" class="btn-secondary">Cancel</a>
+      <button type="submit" class="btn-dark" [disabled]="saving()">
+        {{ saving() ? 'Saving…' : 'Save bill' }}
+      </button>
+    </div>
+  </form>
+} @else {
+  <p class="text-sm text-stone-500" role="status">Loading…</p>
+}

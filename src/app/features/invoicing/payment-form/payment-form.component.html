@@ -1,0 +1,188 @@
+<app-page-header
+  title="Record payment"
+  description="Money you received from a customer."
+  [crumbs]="[{ label: 'Payments', link: '/payments' }, { label: 'Record payment' }]"
+/>
+
+@if (loadError()) {
+  <p class="alert-error" role="alert">{{ loadError() }}</p>
+} @else if (!ready()) {
+  <p class="text-sm text-stone-500" role="status">Loading…</p>
+} @else {
+  <form [formGroup]="form" (ngSubmit)="submit()" class="flex flex-col gap-6" novalidate>
+    <section class="card grid gap-5 p-5 sm:grid-cols-2 sm:p-6" aria-label="Payment">
+      <div class="flex flex-col gap-1.5">
+        <label for="customerId" class="field-label">Customer</label>
+        <select
+          id="customerId"
+          formControlName="customerId"
+          (change)="customerChosen()"
+          class="field-input"
+          [attr.aria-invalid]="invalid(form.controls.customerId) || null"
+          aria-describedby="customerId-error"
+        >
+          <option [ngValue]="null" disabled>Choose…</option>
+          @for (customer of customers(); track customer.id) {
+            <option [ngValue]="customer.id">{{ customer.name }}</option>
+          }
+        </select>
+        @if (invalid(form.controls.customerId)) {
+          <p id="customerId-error" class="field-error">Choose a customer.</p>
+        }
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <label for="paymentDate" class="field-label">Paid on</label>
+        <input
+          id="paymentDate"
+          type="date"
+          formControlName="paymentDate"
+          [max]="today"
+          class="field-input"
+          [attr.aria-invalid]="invalid(form.controls.paymentDate) || null"
+          aria-describedby="paymentDate-error"
+        />
+        @if (invalid(form.controls.paymentDate)) {
+          <p id="paymentDate-error" class="field-error">Choose today or a day before.</p>
+        }
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <label for="method" class="field-label">Method</label>
+        <select
+          id="method"
+          formControlName="method"
+          class="field-input"
+          [attr.aria-invalid]="invalid(form.controls.method) || null"
+          aria-describedby="method-error"
+        >
+          <option [ngValue]="null" disabled>Choose…</option>
+          @for (method of methods; track method[0]) {
+            <option [ngValue]="method[0]">{{ method[1] }}</option>
+          }
+        </select>
+        @if (invalid(form.controls.method)) {
+          <p id="method-error" class="field-error">Choose a method.</p>
+        }
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <label for="reference" class="field-label">Reference (optional)</label>
+        <input
+          id="reference"
+          type="text"
+          formControlName="reference"
+          placeholder="Cheque or transfer number"
+          class="field-input"
+          [attr.aria-invalid]="invalid(form.controls.reference) || null"
+          aria-describedby="reference-error"
+        />
+        @if (invalid(form.controls.reference)) {
+          <p id="reference-error" class="field-error">100 characters at most.</p>
+        }
+      </div>
+
+      <div class="flex flex-col gap-1.5 sm:col-span-2">
+        <label for="notes" class="field-label">Notes (optional)</label>
+        <textarea
+          id="notes"
+          rows="2"
+          formControlName="notes"
+          class="field-input"
+          [attr.aria-invalid]="invalid(form.controls.notes) || null"
+          aria-describedby="notes-error"
+        ></textarea>
+        @if (invalid(form.controls.notes)) {
+          <p id="notes-error" class="field-error">2000 characters at most.</p>
+        }
+      </div>
+    </section>
+
+    @if (invoices(); as invoices) {
+      <section class="card flex flex-col" aria-labelledby="invoices-title">
+        <div class="flex flex-col gap-1 px-5 pt-5 sm:px-6">
+          <h2 id="invoices-title" class="text-base font-semibold text-stone-900">
+            Which invoices does it pay?
+          </h2>
+          <p class="field-hint">
+            {{
+              invoices.length
+                ? 'Leave an invoice empty if this payment is not for it.'
+                : 'This customer has nothing left to pay.'
+            }}
+          </p>
+        </div>
+        <ul formArrayName="amounts" class="flex flex-col divide-y divide-stone-200">
+          @for (invoice of invoices; track invoice.id; let i = $index) {
+            <li class="grid items-start gap-4 p-5 sm:grid-cols-[minmax(0,1fr)_14rem] sm:px-6">
+              <div class="flex flex-col items-start gap-1 text-sm">
+                <span class="flex flex-row flex-wrap items-center gap-2">
+                  <span class="font-medium text-stone-900">{{ invoice.number }}</span>
+                  <app-invoice-status [invoice]="invoice" />
+                </span>
+                <span class="text-xs text-stone-500">
+                  Due {{ invoice.dueDate | date: 'd MMM y' }}
+                </span>
+                <span class="text-stone-600 tabular-nums">
+                  {{ invoice.remaining | number: '1.3-3' }} left of
+                  {{ invoice.total | number: '1.3-3' }}
+                </span>
+              </div>
+              <div class="flex flex-col gap-1.5">
+                <label [for]="'amount-' + i" class="field-label">
+                  Amount<span class="sr-only"> for {{ invoice.number }}</span>
+                </label>
+                <div class="flex flex-row gap-2">
+                  <input
+                    [id]="'amount-' + i"
+                    type="number"
+                    min="0"
+                    step="any"
+                    inputmode="decimal"
+                    [formControlName]="i"
+                    class="field-input min-w-0 flex-1"
+                    [attr.aria-invalid]="invalid(amounts.at(i)) || null"
+                    [attr.aria-describedby]="'amount-error-' + i"
+                  />
+                  <button type="button" class="btn-secondary" (click)="payAll(i, invoice)">
+                    All<span class="sr-only"> of {{ invoice.number }}</span>
+                  </button>
+                </div>
+                @if (invalid(amounts.at(i))) {
+                  <p [id]="'amount-error-' + i" class="field-error">
+                    From 0 to {{ invoice.remaining | number: '1.3-3' }}, with 3 decimals at most.
+                  </p>
+                }
+              </div>
+            </li>
+          }
+        </ul>
+        @if (invoices.length) {
+          <p
+            class="flex flex-row justify-between gap-4 border-t border-stone-200 p-5 font-semibold text-stone-900 tabular-nums sm:px-6"
+            aria-live="polite"
+          >
+            <span>Payment total</span>
+            <span>{{ total() | number: '1.3-3' }}</span>
+          </p>
+        }
+      </section>
+
+      @if (invoices.length && amounts.hasError('nothing') && amounts.touched) {
+        <p class="alert-error" role="alert">Write at least one amount.</p>
+      }
+    } @else if (form.controls.customerId.value !== null && !error()) {
+      <p class="text-sm text-stone-500" role="status">Loading invoices…</p>
+    }
+    @if (error()) {
+      <p class="alert-error" role="alert">{{ error() }}</p>
+    }
+
+    <div class="flex flex-row justify-end gap-2">
+      <a routerLink="/payments" class="btn-secondary">Go back</a>
+      <button type="submit" class="btn-dark" [disabled]="saving() || invoices()?.length === 0">
+        {{ saving() ? 'Saving…' : 'Save payment' }}
+      </button>
+    </div>
+  </form>
+}

@@ -73,6 +73,15 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'purchase-orders/:id/bill',
+        title: 'Enter supplier bill · ERP',
+        canActivate: [roleGuard('ADMIN')],
+        loadComponent: () =>
+          import('./features/purchasing/supplier-bill-form/supplier-bill-form.component').then(
+            (m) => m.SupplierBillFormComponent,
+          ),
+      },
+      {
         path: 'goods-receipts/:id',
         title: 'Goods receipt · ERP',
         loadComponent: () =>
@@ -86,6 +95,47 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/purchasing/goods-receipt-list/goods-receipt-list.component').then(
             (m) => m.GoodsReceiptListComponent,
+          ),
+      },
+      {
+        path: 'supplier-bills/:id',
+        title: 'Supplier bill · ERP',
+        loadComponent: () =>
+          import('./features/purchasing/supplier-bill-detail/supplier-bill-detail.component').then(
+            (m) => m.SupplierBillDetailComponent,
+          ),
+      },
+      {
+        path: 'supplier-bills',
+        title: 'Supplier bills · ERP',
+        loadComponent: () =>
+          import('./features/purchasing/supplier-bill-list/supplier-bill-list.component').then(
+            (m) => m.SupplierBillListComponent,
+          ),
+      },
+      {
+        path: 'supplier-payments/new',
+        title: 'Pay supplier · ERP',
+        canActivate: [roleGuard('ADMIN')],
+        loadComponent: () =>
+          import('./features/purchasing/supplier-payment-form/supplier-payment-form.component').then(
+            (m) => m.SupplierPaymentFormComponent,
+          ),
+      },
+      {
+        path: 'supplier-payments/:id',
+        title: 'Supplier payment · ERP',
+        loadComponent: () =>
+          import('./features/purchasing/supplier-payment-detail/supplier-payment-detail.component').then(
+            (m) => m.SupplierPaymentDetailComponent,
+          ),
+      },
+      {
+        path: 'supplier-payments',
+        title: 'Supplier payments · ERP',
+        loadComponent: () =>
+          import('./features/purchasing/supplier-payment-list/supplier-payment-list.component').then(
+            (m) => m.SupplierPaymentListComponent,
           ),
       },
       {
@@ -123,6 +173,23 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'sales-orders/:id/deliver',
+        title: 'Deliver goods · ERP',
+        canActivate: [roleGuard('ADMIN')],
+        loadComponent: () =>
+          import('./features/sales/delivery-form/delivery-form.component').then(
+            (m) => m.DeliveryFormComponent,
+          ),
+      },
+      {
+        path: 'deliveries/:id',
+        title: 'Delivery · ERP',
+        loadComponent: () =>
+          import('./features/sales/delivery-detail/delivery-detail.component').then(
+            (m) => m.DeliveryDetailComponent,
+          ),
+      },
+      {
         path: 'deliveries',
         title: 'Deliveries · ERP',
         loadComponent: () =>
@@ -155,11 +222,36 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'invoices/:id',
+        title: 'Invoice · ERP',
+        loadComponent: () =>
+          import('./features/invoicing/invoice-detail/invoice-detail.component').then(
+            (m) => m.InvoiceDetailComponent,
+          ),
+      },
+      {
         path: 'invoices',
         title: 'Invoices · ERP',
         loadComponent: () =>
           import('./features/invoicing/invoice-list/invoice-list.component').then(
             (m) => m.InvoiceListComponent,
+          ),
+      },
+      {
+        path: 'payments/new',
+        title: 'Record payment · ERP',
+        canActivate: [roleGuard('ADMIN')],
+        loadComponent: () =>
+          import('./features/invoicing/payment-form/payment-form.component').then(
+            (m) => m.PaymentFormComponent,
+          ),
+      },
+      {
+        path: 'payments/:id',
+        title: 'Payment · ERP',
+        loadComponent: () =>
+          import('./features/invoicing/payment-detail/payment-detail.component').then(
+            (m) => m.PaymentDetailComponent,
           ),
       },
       {

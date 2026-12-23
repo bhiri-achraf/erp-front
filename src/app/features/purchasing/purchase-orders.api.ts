@@ -28,6 +28,7 @@ export interface PurchaseOrderLine {
   description: string; // the product's name on the day of the order
   quantity: number;
   receivedQty: number;
+  invoicedQty: number; // already on a supplier bill
   unitPrice: number;
   taxRate: number;
   lineSubtotal: number;
@@ -62,6 +63,23 @@ export interface PurchaseOrderRequest {
   expectedDate: string | null;
   notes: string | null;
   lines: PurchaseOrderLineRequest[];
+}
+
+export interface LineToBill extends PurchaseOrderLine {
+  toBill: number;
+}
+
+// what was received and is not on a bill yet, like getToBillQty in PurchaseOrderLine.java
+export function linesToBill(order: PurchaseOrder): LineToBill[] {
+  return (
+    order.lines
+      // 0.3 - 0.1 is 0.19999999999999998 in JavaScript
+      .map((line) => ({
+        ...line,
+        toBill: Number((line.receivedQty - line.invoicedQty).toFixed(3)),
+      }))
+      .filter((line) => line.toBill > 0)
+  );
 }
 
 @Injectable({ providedIn: 'root' })

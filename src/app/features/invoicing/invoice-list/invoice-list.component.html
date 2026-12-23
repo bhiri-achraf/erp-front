@@ -1,0 +1,44 @@
+<app-page-header
+  title="Invoices"
+  description="What customers have to pay. To create an invoice, open a sales order with delivered goods."
+>
+  <a routerLink="/sales-orders" class="btn-secondary">Sales orders</a>
+</app-page-header>
+
+<app-data-table [state]="table" [columns]="columns" emptyText="No invoices yet.">
+  <ng-template appCell="number" [appCellOf]="table" let-invoice>
+    <a [routerLink]="['/invoices', invoice.id]" class="link whitespace-nowrap">{{
+      invoice.number
+    }}</a>
+    <!-- the customer column is hidden on a phone -->
+    <span class="block text-xs text-stone-500 sm:hidden">{{ invoice.customerName }}</span>
+  </ng-template>
+
+  <ng-template appCell="orderNumber" [appCellOf]="table" let-invoice>
+    <a [routerLink]="['/sales-orders', invoice.salesOrderId]" class="link whitespace-nowrap">{{
+      invoice.orderNumber
+    }}</a>
+  </ng-template>
+
+  <ng-template appCell="customerName" [appCellOf]="table" let-invoice>{{
+    invoice.customerName
+  }}</ng-template>
+
+  <ng-template appCell="issueDate" [appCellOf]="table" let-invoice>
+    <span class="whitespace-nowrap">{{ invoice.issueDate | date: 'd MMM y' }}</span>
+  </ng-template>
+
+  <ng-template appCell="dueDate" [appCellOf]="table" let-invoice>
+    <span class="whitespace-nowrap">{{ invoice.dueDate | date: 'd MMM y' }}</span>
+  </ng-template>
+
+  <ng-template appCell="total" [appCellOf]="table" let-invoice>
+    <span class="tabular-nums">{{ invoice.total | number: '1.3-3' }}</span>
+    <!-- the status column is hidden on a phone -->
+    <span class="block sm:hidden"><app-invoice-status [invoice]="invoice" /></span>
+  </ng-template>
+
+  <ng-template appCell="status" [appCellOf]="table" let-invoice>
+    <app-invoice-status [invoice]="invoice" />
+  </ng-template>
+</app-data-table>
