@@ -97,6 +97,32 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'sales-orders/new',
+        title: 'New sales order · ERP',
+        canActivate: [roleGuard('ADMIN')],
+        loadComponent: () =>
+          import('./features/sales/sales-order-form/sales-order-form.component').then(
+            (m) => m.SalesOrderFormComponent,
+          ),
+      },
+      {
+        path: 'sales-orders/:id',
+        title: 'Sales order · ERP',
+        loadComponent: () =>
+          import('./features/sales/sales-order-detail/sales-order-detail.component').then(
+            (m) => m.SalesOrderDetailComponent,
+          ),
+      },
+      {
+        path: 'sales-orders/:id/edit',
+        title: 'Edit sales order · ERP',
+        canActivate: [roleGuard('ADMIN')],
+        loadComponent: () =>
+          import('./features/sales/sales-order-form/sales-order-form.component').then(
+            (m) => m.SalesOrderFormComponent,
+          ),
+      },
+      {
         path: 'deliveries',
         title: 'Deliveries · ERP',
         loadComponent: () =>

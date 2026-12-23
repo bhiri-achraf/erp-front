@@ -1,0 +1,44 @@
+<app-page-header title="Sales orders" description="What customers order from us.">
+  @if (isAdmin()) {
+    <a routerLink="/sales-orders/new" class="btn-dark">
+      <app-icon name="plus" class="size-4" /> New order
+    </a>
+  }
+</app-page-header>
+
+<app-data-table [state]="table" [columns]="columns" emptyText="No sales orders yet.">
+  <ng-template appCell="number" [appCellOf]="table" let-order>
+    <a [routerLink]="['/sales-orders', order.id]" class="link whitespace-nowrap">{{
+      order.number
+    }}</a>
+    <!-- these columns are hidden on a phone -->
+    <span class="block text-xs text-stone-500 sm:hidden">{{ order.customerName }}</span>
+    <span class="block text-xs text-stone-500 tabular-nums sm:hidden">{{
+      order.total | number: '1.3-3'
+    }}</span>
+  </ng-template>
+
+  <ng-template appCell="customerName" [appCellOf]="table" let-order>{{
+    order.customerName
+  }}</ng-template>
+
+  <ng-template appCell="status" [appCellOf]="table" let-order>
+    <app-sales-status [status]="order.status" />
+  </ng-template>
+
+  <ng-template appCell="orderDate" [appCellOf]="table" let-order>
+    <span class="whitespace-nowrap">{{ order.orderDate | date: 'd MMM y' }}</span>
+  </ng-template>
+
+  <ng-template appCell="expectedDate" [appCellOf]="table" let-order>
+    <span class="whitespace-nowrap">{{
+      order.expectedDate ? (order.expectedDate | date: 'd MMM y') : '—'
+    }}</span>
+  </ng-template>
+
+  <ng-template appCell="total" [appCellOf]="table" let-order>
+    <span class="font-medium whitespace-nowrap text-stone-900 tabular-nums">{{
+      order.total | number: '1.3-3'
+    }}</span>
+  </ng-template>
+</app-data-table>

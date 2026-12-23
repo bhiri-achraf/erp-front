@@ -1,4 +1,4 @@
-// The same maths as PurchaseOrderLine.java, to show the totals while the user types.
+// The same maths as PurchaseOrderLine.java and SalesOrderLine.java, to show the totals while the user types.
 // Only a preview: the backend calculates again and its totals are the real ones.
 //
 // Whole numbers (BigInt), because 0.1 + 0.2 is not exactly 0.3 with normal numbers:
@@ -8,6 +8,7 @@ export interface LineInput {
   quantity: number;
   unitPrice: number;
   taxRate: number; // 19 = 19%
+  discountRate?: number; // 10 = 10%, only on a sale
 }
 
 export interface Totals {
@@ -17,7 +18,10 @@ export interface Totals {
 }
 
 export function lineTotals(line: LineInput): Totals {
-  const subtotal = divideHalfUp(scaled(line.quantity, 3) * scaled(line.unitPrice, 3), 1000n);
+  // 10% discount = the customer pays 90%
+  const toPay = 10_000n - scaled(line.discountRate ?? 0, 2);
+  const price = scaled(line.quantity, 3) * scaled(line.unitPrice, 3);
+  const subtotal = divideHalfUp(price * toPay, 10_000_000n);
   const tax = divideHalfUp(subtotal * scaled(line.taxRate, 2), 10_000n);
   return toTotals(subtotal, tax);
 }

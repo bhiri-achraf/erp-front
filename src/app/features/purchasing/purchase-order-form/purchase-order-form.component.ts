@@ -27,7 +27,7 @@ import { CatalogApi, Product } from '../../catalog/catalog.api';
 import { Warehouse, WarehousesApi } from '../../inventory/warehouses.api';
 import { Partner, PartnersApi } from '../../partners/partners.api';
 import { PurchaseOrder, PurchaseOrderRequest, PurchaseOrdersApi } from '../purchase-orders.api';
-import { LineInput, lineTotals, orderTotals } from '../purchase-totals';
+import { LineInput, lineTotals, orderTotals } from '../../../shared/order-totals';
 
 const MAX_LINES = 100; // like PurchaseOrderRequest in the backend
 

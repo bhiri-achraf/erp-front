@@ -1,0 +1,87 @@
+import { DatePipe, DecimalPipe } from '@angular/common';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  OnInit,
+  computed,
+  inject,
+  input,
+  numberAttribute,
+  signal,
+} from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
+import { errorMessage } from '../../../core/auth/api-error';
+import { AuthService } from '../../../core/auth/auth.service';
+import { PageHeaderComponent } from '../../../shared/components/page-header.component';
+import {
+  SalesAction,
+  SalesActionDialogComponent,
+} from '../sales-action-dialog/sales-action-dialog.component';
+import { SalesOrder, SalesOrdersApi } from '../sales-orders.api';
+import { SalesStatusComponent } from '../sales-status.component';
+
+@Component({
+  selector: 'app-sales-order-detail',
+  imports: [
+    DatePipe,
+    DecimalPipe,
+    RouterLink,
+    PageHeaderComponent,
+    SalesActionDialogComponent,
+    SalesStatusComponent,
+  ],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './sales-order-detail.component.html',
+  host: { class: 'flex flex-col gap-6' },
+})
+export class SalesOrderDetailComponent implements OnInit {
+  private readonly api = inject(SalesOrdersApi);
+  private readonly auth = inject(AuthService);
+
+  // :id of the address
+  readonly id = input.required({ transform: numberAttribute });
+
+  protected readonly order = signal<SalesOrder | null>(null);
+  protected readonly error = signal<string | null>(null);
+  protected readonly notice = signal<string | null>(
+    inject(Router).currentNavigation()?.extras.state?.['notice'] ?? null,
+  );
+  // the question that is open
+  protected readonly asking = signal<SalesAction | null>(null);
+
+  // the same rules as SalesOrder.java: only to hide buttons, the backend checks again
+  private readonly isAdmin = computed(() => this.auth.roles().includes('ADMIN'));
+  protected readonly canEdit = computed(() => this.isAdmin() && this.order()?.status === 'DRAFT');
+  protected readonly canCancel = computed(
+    () => this.canEdit() || (this.isAdmin() && this.order()?.status === 'CONFIRMED'),
+  );
+
+  ngOnInit(): void {
+    this.load();
+  }
+
+  protected ask(action: SalesAction): void {
+    this.notice.set(null);
+    this.asking.set(action);
+  }
+
+  protected saved(order: SalesOrder): void {
+    this.order.set(order);
+    this.notice.set(
+      `${order.number} is ${order.status === 'CONFIRMED' ? 'confirmed' : 'cancelled'}.`,
+    );
+  }
+
+  // someone else may have changed the order while the question was open: show it as it is now
+  protected closed(): void {
+    this.asking.set(null);
+    this.load();
+  }
+
+  private load(): void {
+    this.api.findOne(this.id()).subscribe({
+      next: (order) => this.order.set(order),
+      error: (err) => this.error.set(errorMessage(err)),
+    });
+  }
+}
