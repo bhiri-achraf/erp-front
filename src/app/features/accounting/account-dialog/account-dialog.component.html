@@ -1,0 +1,90 @@
+<dialog
+  #dialog
+  class="card m-auto w-[calc(100%-2rem)] max-w-md p-5 backdrop:bg-ink/40 sm:p-6"
+  aria-labelledby="account-title"
+  (close)="closed.emit()"
+>
+  <form [formGroup]="form" (ngSubmit)="submit()" class="flex flex-col gap-5" novalidate>
+    <h2 id="account-title" class="text-lg font-semibold text-stone-900">
+      {{ account() ? 'Edit account' : 'Create account' }}
+    </h2>
+
+    @if (account()?.system) {
+      <p class="field-hint">
+        The app writes to this account by itself, so only its name can change.
+      </p>
+    }
+
+    <div class="flex flex-col gap-1.5">
+      <label for="code" class="field-label">Code</label>
+      <input
+        id="code"
+        type="text"
+        inputmode="numeric"
+        formControlName="code"
+        autocomplete="off"
+        placeholder="613"
+        class="field-input"
+        [attr.aria-invalid]="invalid('code') || null"
+        aria-describedby="code-error"
+      />
+      @if (invalid('code')) {
+        <p id="code-error" class="field-error">Enter 3 to 10 digits. The first one is not 0.</p>
+      }
+    </div>
+
+    <div class="flex flex-col gap-1.5">
+      <label for="name" class="field-label">Name</label>
+      <input
+        id="name"
+        type="text"
+        formControlName="name"
+        autocomplete="off"
+        placeholder="Rent"
+        class="field-input"
+        [attr.aria-invalid]="invalid('name') || null"
+        aria-describedby="name-error"
+      />
+      @if (invalid('name')) {
+        <p id="name-error" class="field-error">Enter a name (150 characters at most).</p>
+      }
+    </div>
+
+    <div class="flex flex-col gap-1.5">
+      <label for="type" class="field-label">Type</label>
+      <select
+        id="type"
+        formControlName="type"
+        class="field-input"
+        [attr.aria-invalid]="invalid('type') || null"
+        aria-describedby="type-error"
+      >
+        <option value="" disabled>Choose…</option>
+        @for (type of types; track type.value) {
+          <option [value]="type.value">{{ type.label }}: {{ type.hint }}</option>
+        }
+      </select>
+      @if (invalid('type')) {
+        <p id="type-error" class="field-error">Choose a type.</p>
+      }
+    </div>
+
+    @if (account() && !account()?.system) {
+      <label class="flex flex-row items-center gap-2 text-sm text-stone-700">
+        <input type="checkbox" formControlName="active" class="size-4 accent-brand-600" />
+        Active: we still use this account
+      </label>
+    }
+
+    @if (error()) {
+      <p class="alert-error" role="alert">{{ error() }}</p>
+    }
+
+    <div class="flex flex-row justify-end gap-2">
+      <button type="button" class="btn-secondary" (click)="close()">Cancel</button>
+      <button type="submit" class="btn-dark" [disabled]="saving()">
+        {{ saving() ? 'Saving…' : 'Save' }}
+      </button>
+    </div>
+  </form>
+</dialog>

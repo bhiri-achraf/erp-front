@@ -1,0 +1,61 @@
+<app-page-header
+  title="Chart of accounts"
+  description="Every amount of the journal goes to one of these accounts."
+>
+  @if (isAdmin()) {
+    <button type="button" class="btn-dark" (click)="open('new')">
+      <app-icon name="plus" class="size-4" /> Create account
+    </button>
+  }
+</app-page-header>
+
+@if (notice()) {
+  <p class="alert-success" role="status">{{ notice() }}</p>
+}
+
+<app-data-table [state]="table" [columns]="columns()" emptyText="No accounts yet.">
+  <ng-template appCell="code" [appCellOf]="table" let-account>
+    <span class="font-mono text-xs text-stone-600">{{ account.code }}</span>
+  </ng-template>
+
+  <ng-template appCell="name" [appCellOf]="table" let-account>
+    <span class="font-medium text-stone-900">{{ account.name }}</span>
+    <span class="block text-xs text-stone-500 md:hidden">{{ typeLabel(account.type) }}</span>
+    @if (!account.active) {
+      <span class="badge badge-stone sm:hidden">Off</span>
+    }
+  </ng-template>
+
+  <ng-template appCell="type" [appCellOf]="table" let-account>{{
+    typeLabel(account.type)
+  }}</ng-template>
+
+  <ng-template appCell="active" [appCellOf]="table" let-account>
+    @if (account.system) {
+      <span class="badge badge-brand">Used by the app</span>
+    } @else if (account.active) {
+      <span class="badge badge-green">Active</span>
+    } @else {
+      <span class="badge badge-stone">Off</span>
+    }
+  </ng-template>
+
+  <ng-template appCell="actions" [appCellOf]="table" let-account>
+    <button
+      type="button"
+      class="link"
+      [attr.aria-label]="'Edit ' + account.code + ' ' + account.name"
+      (click)="open(account)"
+    >
+      Edit
+    </button>
+  </ng-template>
+</app-data-table>
+
+@if (editing(); as what) {
+  <app-account-dialog
+    [account]="what === 'new' ? null : what"
+    (saved)="saved($event)"
+    (closed)="editing.set(null)"
+  />
+}
