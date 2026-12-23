@@ -13,6 +13,7 @@ import { Router, RouterLink } from '@angular/router';
 import { errorMessage } from '../../../core/auth/api-error';
 import { AuthService } from '../../../core/auth/auth.service';
 import { PageHeaderComponent } from '../../../shared/components/page-header.component';
+import { InvoiceStatusComponent } from '../../invoicing/invoice-status.component';
 import { SupplierBill, SupplierBillsApi } from '../supplier-bills.api';
 import { SupplierBillCancelDialogComponent } from '../supplier-bill-cancel-dialog/supplier-bill-cancel-dialog.component';
 
@@ -23,6 +24,7 @@ import { SupplierBillCancelDialogComponent } from '../supplier-bill-cancel-dialo
     DecimalPipe,
     RouterLink,
     PageHeaderComponent,
+    InvoiceStatusComponent,
     SupplierBillCancelDialogComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -42,9 +44,13 @@ export class SupplierBillDetailComponent implements OnInit {
     inject(Router).currentNavigation()?.extras.state?.['notice'] ?? null,
   );
   protected readonly cancelling = signal(false); // the question is open
-  protected readonly canCancel = computed(
+
+  // the same rules as SupplierBill.java: only to hide buttons, the backend checks again
+  private readonly canChange = computed(
     () => this.auth.roles().includes('ADMIN') && this.bill()?.cancelledAt === null,
   );
+  protected readonly canPay = computed(() => this.canChange() && this.bill()!.remaining > 0);
+  protected readonly canCancel = computed(() => this.canChange() && this.bill()!.amountPaid === 0);
 
   ngOnInit(): void {
     this.load();

@@ -6,6 +6,14 @@
     @if (canCancel()) {
       <button type="button" class="btn-secondary" (click)="askCancel()">Cancel bill</button>
     }
+    @if (canPay()) {
+      <a
+        routerLink="/supplier-payments/new"
+        [queryParams]="{ supplierId: bill.supplierId, billId: bill.id }"
+        class="btn-dark"
+        >Pay bill</a
+      >
+    }
   </app-page-header>
 
   @if (notice()) {
@@ -35,6 +43,10 @@
             bill.orderNumber
           }}</a>
         </dd>
+      </div>
+      <div class="flex flex-col gap-1">
+        <dt class="text-stone-500">Status</dt>
+        <dd><app-invoice-status [invoice]="bill" /></dd>
       </div>
       <div class="flex flex-col gap-1">
         <dt class="text-stone-500">Bill date</dt>
@@ -110,11 +122,26 @@
         <dt>Total</dt>
         <dd>{{ bill.total | number: '1.3-3' }}</dd>
       </div>
+      <!-- nothing to pay on a cancelled bill -->
+      @if (!bill.cancelledAt) {
+        <div class="flex flex-row justify-between gap-4">
+          <dt class="text-stone-500">Paid</dt>
+          <dd>{{ bill.amountPaid | number: '1.3-3' }}</dd>
+        </div>
+        <div class="flex flex-row justify-between gap-4 font-semibold text-stone-900">
+          <dt>Left to pay</dt>
+          <dd>{{ bill.remaining | number: '1.3-3' }}</dd>
+        </div>
+      }
     </dl>
   </section>
 
   <p class="field-hint">
     A bill can't be changed. If something is wrong, cancel it and enter it again.
+    @if (bill.amountPaid > 0) {
+      First cancel the payments of this bill, in
+      <a routerLink="/supplier-payments" class="link">Supplier payments</a>.
+    }
   </p>
 
   @if (cancelling()) {

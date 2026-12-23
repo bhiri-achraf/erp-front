@@ -114,6 +114,31 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'supplier-payments/new',
+        title: 'Pay supplier · ERP',
+        canActivate: [roleGuard('ADMIN')],
+        loadComponent: () =>
+          import('./features/purchasing/supplier-payment-form/supplier-payment-form.component').then(
+            (m) => m.SupplierPaymentFormComponent,
+          ),
+      },
+      {
+        path: 'supplier-payments/:id',
+        title: 'Supplier payment · ERP',
+        loadComponent: () =>
+          import('./features/purchasing/supplier-payment-detail/supplier-payment-detail.component').then(
+            (m) => m.SupplierPaymentDetailComponent,
+          ),
+      },
+      {
+        path: 'supplier-payments',
+        title: 'Supplier payments · ERP',
+        loadComponent: () =>
+          import('./features/purchasing/supplier-payment-list/supplier-payment-list.component').then(
+            (m) => m.SupplierPaymentListComponent,
+          ),
+      },
+      {
         path: 'sales-orders',
         title: 'Sales orders · ERP',
         loadComponent: () =>

@@ -42,6 +42,7 @@ export const MENU: MenuSection[] = [
           { label: 'Purchase orders', path: '/purchase-orders' },
           { label: 'Goods receipts', path: '/goods-receipts' },
           { label: 'Supplier bills', path: '/supplier-bills' },
+          { label: 'Supplier payments', path: '/supplier-payments' },
         ],
       },
       {

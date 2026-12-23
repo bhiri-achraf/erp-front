@@ -3,6 +3,9 @@
   description="What we have to pay. To enter a bill, open a purchase order with received goods."
 >
   <a routerLink="/purchase-orders" class="btn-secondary">Purchase orders</a>
+  @if (isAdmin()) {
+    <a routerLink="/supplier-payments/new" class="btn-dark">Pay supplier</a>
+  }
 </app-page-header>
 
 <app-data-table [state]="table" [columns]="columns" emptyText="No supplier bills yet.">
@@ -40,8 +43,11 @@
     <span class="tabular-nums" [class.line-through]="bill.cancelledAt">{{
       bill.total | number: '1.3-3'
     }}</span>
-    @if (bill.cancelledAt) {
-      <span class="badge badge-red ml-2">Cancelled</span>
-    }
+    <!-- the status column is hidden on a phone -->
+    <span class="block sm:hidden"><app-invoice-status [invoice]="bill" /></span>
+  </ng-template>
+
+  <ng-template appCell="status" [appCellOf]="table" let-bill>
+    <app-invoice-status [invoice]="bill" />
   </ng-template>
 </app-data-table>

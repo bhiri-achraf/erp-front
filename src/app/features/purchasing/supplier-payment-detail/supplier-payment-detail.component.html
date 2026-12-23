@@ -1,0 +1,112 @@
+@if (payment(); as payment) {
+  <app-page-header
+    [title]="payment.number"
+    [crumbs]="[
+      { label: 'Supplier payments', link: '/supplier-payments' },
+      { label: payment.number },
+    ]"
+  >
+    @if (canCancel()) {
+      <button type="button" class="btn-secondary" (click)="askCancel()">Cancel payment</button>
+    }
+  </app-page-header>
+
+  @if (notice()) {
+    <p class="alert-success" role="status">{{ notice() }}</p>
+  }
+  @if (payment.cancelledAt) {
+    <p class="alert-info" role="status">
+      Cancelled on {{ payment.cancelledAt | date: 'd MMM y, HH:mm' }}. This money doesn't count: the
+      bills are open again.
+    </p>
+  }
+
+  <section class="card p-5 sm:p-6" aria-label="Payment">
+    <dl class="grid grid-cols-2 gap-x-6 gap-y-5 text-sm md:grid-cols-3">
+      <div class="flex flex-col gap-1">
+        <dt class="text-stone-500">Supplier</dt>
+        <dd class="font-medium text-stone-900">{{ payment.supplierName }}</dd>
+      </div>
+      <div class="flex flex-col gap-1">
+        <dt class="text-stone-500">Amount</dt>
+        <dd class="font-medium tabular-nums text-stone-900">
+          {{ payment.amount | number: '1.3-3' }}
+        </dd>
+      </div>
+      <div class="flex flex-col gap-1">
+        <dt class="text-stone-500">Paid on</dt>
+        <dd class="text-stone-900">{{ payment.paymentDate | date: 'd MMM y' }}</dd>
+      </div>
+      <div class="flex flex-col gap-1">
+        <dt class="text-stone-500">Method</dt>
+        <dd class="text-stone-900">{{ methods[payment.method] }}</dd>
+      </div>
+      <div class="flex flex-col gap-1">
+        <dt class="text-stone-500">Reference</dt>
+        <dd class="break-words text-stone-900">{{ payment.reference ?? '—' }}</dd>
+      </div>
+      <div class="flex flex-col gap-1">
+        <dt class="text-stone-500">Saved by</dt>
+        <dd class="text-stone-900">
+          {{ payment.createdBy }}, {{ payment.createdAt | date: 'd MMM y, HH:mm' }}
+        </dd>
+      </div>
+      @if (payment.notes) {
+        <div class="col-span-full flex flex-col gap-1">
+          <dt class="text-stone-500">Notes</dt>
+          <dd class="break-words whitespace-pre-line text-stone-900">{{ payment.notes }}</dd>
+        </div>
+      }
+    </dl>
+  </section>
+
+  <section class="card overflow-hidden" aria-label="Bills">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th scope="col">Bill</th>
+          <th scope="col" class="text-right">Amount</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (line of payment.lines; track line.id) {
+          <tr>
+            <td>
+              <a [routerLink]="['/supplier-bills', line.billId]" class="link">{{
+                line.billNumber
+              }}</a>
+              <span class="block text-xs break-words text-stone-500">{{
+                line.supplierReference
+              }}</span>
+            </td>
+            <td class="text-right text-stone-900 tabular-nums">
+              {{ line.amount | number: '1.3-3' }}
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </section>
+
+  <p class="field-hint">
+    A payment can't be changed. If something is wrong, cancel it and record a new one.
+  </p>
+
+  @if (cancelling()) {
+    <app-supplier-payment-cancel-dialog
+      [payment]="payment"
+      (cancelled)="cancelled($event)"
+      (closed)="closed()"
+    />
+  }
+} @else {
+  <app-page-header
+    title="Supplier payment"
+    [crumbs]="[{ label: 'Supplier payments', link: '/supplier-payments' }, { label: 'Payment' }]"
+  />
+  @if (error()) {
+    <p class="alert-error" role="alert">{{ error() }}</p>
+  } @else {
+    <p class="text-sm text-stone-500" role="status">Loading…</p>
+  }
+}

@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { Page, PageQuery, toParams } from '../../shared/table/table.models';
+import { InvoiceStatus } from '../invoicing/customer-invoices.api';
 
 // The same shapes as the SupplierBill DTOs in the backend
 
@@ -16,6 +17,10 @@ export interface SupplierBillSummary {
   billDate: string; // 2026-12-22
   dueDate: string;
   total: number;
+  amountPaid: number;
+  remaining: number;
+  status: InvoiceStatus;
+  overdue: boolean; // the due date is passed and something is left to pay
   cancelledAt: string | null;
 }
 
@@ -60,6 +65,13 @@ export class SupplierBillsApi {
   findAll(query: PageQuery): Observable<Page<SupplierBillSummary>> {
     return this.http.get<Page<SupplierBillSummary>>('/api/supplier-bills', {
       params: toParams(query),
+    });
+  }
+
+  // everything we still have to pay to this supplier, the oldest first
+  findOpen(supplierId: number): Observable<SupplierBillSummary[]> {
+    return this.http.get<SupplierBillSummary[]>('/api/supplier-bills/open', {
+      params: { supplierId },
     });
   }
 
