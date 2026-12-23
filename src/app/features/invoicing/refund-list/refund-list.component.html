@@ -1,0 +1,44 @@
+<app-page-header
+  title="Refunds"
+  description="Money you gave back to customers. To record one, open an invoice with the status To refund."
+>
+  <a routerLink="/invoices" class="btn-secondary">Invoices</a>
+</app-page-header>
+
+<app-data-table [state]="table" [columns]="columns" emptyText="No refunds yet.">
+  <ng-template appCell="number" [appCellOf]="table" let-refund>
+    <a [routerLink]="['/refunds', refund.id]" class="link whitespace-nowrap">{{ refund.number }}</a>
+    <!-- the customer column is hidden on a phone -->
+    <span class="block text-xs text-stone-500 sm:hidden">{{ refund.customerName }}</span>
+  </ng-template>
+
+  <ng-template appCell="invoiceNumber" [appCellOf]="table" let-refund>
+    <a [routerLink]="['/invoices', refund.invoiceId]" class="link whitespace-nowrap">{{
+      refund.invoiceNumber
+    }}</a>
+  </ng-template>
+
+  <ng-template appCell="customerName" [appCellOf]="table" let-refund>{{
+    refund.customerName
+  }}</ng-template>
+
+  <ng-template appCell="refundDate" [appCellOf]="table" let-refund>
+    <span class="whitespace-nowrap">{{ refund.refundDate | date: 'd MMM y' }}</span>
+  </ng-template>
+
+  <ng-template appCell="method" [appCellOf]="table" let-refund>
+    {{ methods[refund.method] }}
+    @if (refund.reference) {
+      <span class="block text-xs break-words text-stone-500">{{ refund.reference }}</span>
+    }
+  </ng-template>
+
+  <ng-template appCell="amount" [appCellOf]="table" let-refund>
+    <span class="tabular-nums" [class.line-through]="refund.cancelledAt">{{
+      refund.amount | number: '1.3-3'
+    }}</span>
+    @if (refund.cancelledAt) {
+      <span class="badge badge-red ml-2">Cancelled</span>
+    }
+  </ng-template>
+</app-data-table>

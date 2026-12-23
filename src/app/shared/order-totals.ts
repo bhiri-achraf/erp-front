@@ -33,6 +33,19 @@ export function orderTotals(lines: LineInput[]): Totals {
   return toTotals(sum(all.map((t) => t.subtotal)), sum(all.map((t) => t.tax)));
 }
 
+// A part of an invoice: what is credited after - what was credited before, like
+// CustomerInvoiceLine.java. So several small credit notes give exactly the line.
+export function creditTotals(lines: (LineInput & { creditedQty: number })[]): Totals {
+  const before = orderTotals(lines.map((line) => ({ ...line, quantity: line.creditedQty })));
+  const after = orderTotals(
+    lines.map((line) => ({ ...line, quantity: line.creditedQty + line.quantity })),
+  );
+  return toTotals(
+    scaled(after.subtotal, 3) - scaled(before.subtotal, 3),
+    scaled(after.tax, 3) - scaled(before.tax, 3),
+  );
+}
+
 function toTotals(subtotal: bigint, tax: bigint): Totals {
   return {
     subtotal: Number(subtotal) / 1000,

@@ -161,6 +161,9 @@ export class PurchaseOrderFormComponent implements OnInit {
   }
 
   protected submit(): void {
+    if (this.saving()) {
+      return; // a double-click must not save it twice
+    }
     const { supplierId, warehouseId, orderDate, expectedDate, notes, lines } =
       this.form.getRawValue();
     if (this.form.invalid || supplierId === null || warehouseId === null) {

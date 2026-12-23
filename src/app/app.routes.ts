@@ -222,6 +222,56 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'invoices/:id/credit',
+        title: 'New credit note · ERP',
+        canActivate: [roleGuard('ADMIN')],
+        loadComponent: () =>
+          import('./features/invoicing/credit-note-form/credit-note-form.component').then(
+            (m) => m.CreditNoteFormComponent,
+          ),
+      },
+      {
+        path: 'credit-notes/:id',
+        title: 'Credit note · ERP',
+        loadComponent: () =>
+          import('./features/invoicing/credit-note-detail/credit-note-detail.component').then(
+            (m) => m.CreditNoteDetailComponent,
+          ),
+      },
+      {
+        path: 'credit-notes',
+        title: 'Credit notes · ERP',
+        loadComponent: () =>
+          import('./features/invoicing/credit-note-list/credit-note-list.component').then(
+            (m) => m.CreditNoteListComponent,
+          ),
+      },
+      {
+        path: 'invoices/:id/refund',
+        title: 'Record refund · ERP',
+        canActivate: [roleGuard('ADMIN')],
+        loadComponent: () =>
+          import('./features/invoicing/refund-form/refund-form.component').then(
+            (m) => m.RefundFormComponent,
+          ),
+      },
+      {
+        path: 'refunds/:id',
+        title: 'Refund · ERP',
+        loadComponent: () =>
+          import('./features/invoicing/refund-detail/refund-detail.component').then(
+            (m) => m.RefundDetailComponent,
+          ),
+      },
+      {
+        path: 'refunds',
+        title: 'Refunds · ERP',
+        loadComponent: () =>
+          import('./features/invoicing/refund-list/refund-list.component').then(
+            (m) => m.RefundListComponent,
+          ),
+      },
+      {
         path: 'invoices/:id',
         title: 'Invoice · ERP',
         loadComponent: () =>
@@ -263,11 +313,36 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'journal-entries/new',
+        title: 'New journal entry · ERP',
+        canActivate: [roleGuard('ADMIN')],
+        loadComponent: () =>
+          import('./features/accounting/journal-entry-form/journal-entry-form.component').then(
+            (m) => m.JournalEntryFormComponent,
+          ),
+      },
+      {
+        path: 'journal-entries/:id',
+        title: 'Journal entry · ERP',
+        loadComponent: () =>
+          import('./features/accounting/journal-entry-detail/journal-entry-detail.component').then(
+            (m) => m.JournalEntryDetailComponent,
+          ),
+      },
+      {
         path: 'journal-entries',
         title: 'Journal entries · ERP',
         loadComponent: () =>
           import('./features/accounting/journal-entry-list/journal-entry-list.component').then(
             (m) => m.JournalEntryListComponent,
+          ),
+      },
+      {
+        path: 'trial-balance',
+        title: 'Trial balance · ERP',
+        loadComponent: () =>
+          import('./features/accounting/trial-balance/trial-balance.component').then(
+            (m) => m.TrialBalanceComponent,
           ),
       },
       {

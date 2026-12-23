@@ -1,0 +1,152 @@
+<app-page-header
+  title="New credit note"
+  description="Take back all or a part of an invoice. The invoice itself doesn't change."
+  [crumbs]="[
+    { label: 'Invoices', link: '/invoices' },
+    { label: invoice()?.number ?? 'Invoice', link: '/invoices/' + id() },
+    { label: 'Credit note' },
+  ]"
+/>
+
+@if (loadError()) {
+  <p class="alert-error" role="alert">{{ loadError() }}</p>
+  <div><a [routerLink]="['/invoices', id()]" class="btn-secondary">Back to the invoice</a></div>
+} @else if (invoice(); as invoice) {
+  <form [formGroup]="form" (ngSubmit)="submit()" class="flex flex-col gap-6" novalidate>
+    <section class="card grid gap-5 p-5 sm:grid-cols-2 sm:p-6" aria-label="Credit note">
+      <dl class="flex flex-col gap-1 text-sm">
+        <dt class="text-stone-500">Customer</dt>
+        <dd class="font-medium break-words text-stone-900">{{ invoice.customerName }}</dd>
+      </dl>
+      <dl class="flex flex-col gap-1 text-sm">
+        <dt class="text-stone-500">
+          {{ invoice.remaining < 0 ? 'Already to give back' : 'Left to pay' }} on
+          {{ invoice.number }}
+        </dt>
+        <dd class="font-medium tabular-nums text-stone-900">
+          {{ (invoice.remaining < 0 ? -invoice.remaining : invoice.remaining) | number: '1.3-3' }}
+        </dd>
+      </dl>
+      <div class="flex flex-col gap-1.5 sm:col-span-2">
+        <label for="reason" class="field-label">Reason</label>
+        <input
+          id="reason"
+          type="text"
+          autocomplete="off"
+          placeholder="Goods returned"
+          formControlName="reason"
+          class="field-input"
+          [attr.aria-invalid]="invalid(form.controls.reason) || null"
+          aria-describedby="reason-error"
+        />
+        @if (invalid(form.controls.reason)) {
+          <p id="reason-error" class="field-error">Write a reason, 255 characters at most.</p>
+        }
+      </div>
+    </section>
+
+    <section class="card flex flex-col" aria-labelledby="lines-title">
+      <div class="flex flex-row flex-wrap items-start justify-between gap-3 px-5 pt-5 sm:px-6">
+        <div class="flex flex-col gap-1">
+          <h2 id="lines-title" class="text-base font-semibold text-stone-900">What to take back</h2>
+          <p class="field-hint">Leave 0 for a line that stays on the invoice.</p>
+        </div>
+        <button type="button" class="btn-secondary" (click)="creditAll()">Take back all</button>
+      </div>
+      <ul formArrayName="quantities" class="flex flex-col divide-y divide-stone-200">
+        @for (line of openLines(); track line.id; let i = $index) {
+          <li class="grid items-start gap-4 p-5 sm:grid-cols-[minmax(0,1fr)_12rem] sm:px-6">
+            <div class="flex flex-col gap-1 text-sm">
+              <span class="font-medium break-words text-stone-900">{{ line.description }}</span>
+              <span class="text-xs text-stone-500">{{ line.sku }}</span>
+              <span class="text-stone-600 tabular-nums">
+                {{ line.toCredit | number: '1.0-3' }} on the invoice, at
+                {{ line.unitPrice | number: '1.3-3' }}
+                @if (line.discountRate > 0) {
+                  − {{ line.discountRate | number: '1.0-2' }}%
+                }
+                + {{ line.taxRate | number: '1.0-2' }}% tax
+              </span>
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <label [for]="'quantity-' + i" class="field-label">
+                Quantity<span class="sr-only">: {{ line.description }}</span>
+              </label>
+              <input
+                [id]="'quantity-' + i"
+                type="number"
+                min="0"
+                step="any"
+                inputmode="decimal"
+                [formControlName]="i"
+                class="field-input"
+                [attr.aria-invalid]="invalid(quantities.at(i)) || null"
+                [attr.aria-describedby]="'quantity-error-' + i"
+              />
+              @if (invalid(quantities.at(i))) {
+                <p [id]="'quantity-error-' + i" class="field-error">
+                  From 0 to {{ line.toCredit | number: '1.0-3' }}, with 3 decimals at most.
+                </p>
+              }
+            </div>
+          </li>
+        }
+      </ul>
+      <dl
+        class="flex flex-col gap-2 border-t border-stone-200 p-5 text-sm tabular-nums sm:ml-auto sm:w-80 sm:border-t-0 sm:px-6"
+      >
+        @if (totals(); as totals) {
+          <div class="flex flex-row justify-between gap-4">
+            <dt class="text-stone-500">Subtotal</dt>
+            <dd>{{ totals.subtotal | number: '1.3-3' }}</dd>
+          </div>
+          <div class="flex flex-row justify-between gap-4">
+            <dt class="text-stone-500">Tax</dt>
+            <dd>{{ totals.tax | number: '1.3-3' }}</dd>
+          </div>
+        }
+        <div
+          class="flex flex-row justify-between gap-4 border-t border-stone-200 pt-2 font-semibold text-stone-900"
+        >
+          <dt>Credit</dt>
+          <dd>
+            @if (totals(); as totals) {
+              {{ totals.total | number: '1.3-3' }}
+            } @else {
+              —
+            }
+          </dd>
+        </div>
+      </dl>
+    </section>
+
+    <div class="empty:hidden" aria-live="polite">
+      @if (toGiveBack() > 0) {
+        <p class="alert-info">
+          The customer already paid for this. After this credit note, you owe them
+          {{ toGiveBack() | number: '1.3-3' }}.
+        </p>
+      }
+    </div>
+    @if (quantities.hasError('nothing') && quantities.touched) {
+      <p class="alert-error" role="alert">Write at least one quantity.</p>
+    }
+    @if (error()) {
+      <p class="alert-error" role="alert">{{ error() }}</p>
+    }
+
+    <p class="field-hint">
+      A credit note can't be changed or cancelled. It doesn't move the stock: if goods come back,
+      add them with a stock adjustment.
+    </p>
+
+    <div class="flex flex-row justify-end gap-2">
+      <a [routerLink]="['/invoices', invoice.id]" class="btn-secondary">Cancel</a>
+      <button type="submit" class="btn-dark" [disabled]="saving()">
+        {{ saving() ? 'Saving…' : 'Create credit note' }}
+      </button>
+    </div>
+  </form>
+} @else {
+  <p class="text-sm text-stone-500" role="status">Loading…</p>
+}

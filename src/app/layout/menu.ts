@@ -72,7 +72,9 @@ export const MENU: MenuSection[] = [
         icon: 'file',
         children: [
           { label: 'Invoices', path: '/invoices' },
+          { label: 'Credit notes', path: '/credit-notes' },
           { label: 'Payments', path: '/payments' },
+          { label: 'Refunds', path: '/refunds' },
         ],
       },
       {
@@ -80,6 +82,7 @@ export const MENU: MenuSection[] = [
         icon: 'layers',
         children: [
           { label: 'Journal entries', path: '/journal-entries' },
+          { label: 'Trial balance', path: '/trial-balance' },
           { label: 'Chart of accounts', path: '/accounts' },
         ],
       },

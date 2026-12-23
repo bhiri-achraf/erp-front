@@ -35,9 +35,18 @@ export class InvoiceDetailComponent implements OnInit {
   protected readonly error = signal<string | null>(null);
   protected readonly notice: string | null =
     inject(Router).currentNavigation()?.extras.state?.['notice'] ?? null;
+  private readonly isAdmin = computed(() => this.auth.roles().includes('ADMIN'));
   protected readonly canPay = computed(
-    () => this.auth.roles().includes('ADMIN') && (this.invoice()?.remaining ?? 0) > 0,
+    () => this.isAdmin() && (this.invoice()?.remaining ?? 0) > 0,
   );
+  protected readonly canRefund = computed(
+    () => this.isAdmin() && (this.invoice()?.remaining ?? 0) < 0,
+  );
+  // even when it is paid: then we owe the customer
+  protected readonly canCredit = computed(() => {
+    const invoice = this.invoice();
+    return this.isAdmin() && invoice !== null && invoice.amountCredited < invoice.total;
+  });
 
   ngOnInit(): void {
     this.api.findOne(this.id()).subscribe({

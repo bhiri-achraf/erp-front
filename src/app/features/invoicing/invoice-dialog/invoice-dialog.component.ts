@@ -50,6 +50,9 @@ export class InvoiceDialogComponent {
   }
 
   protected submit(): void {
+    if (this.saving()) {
+      return; // a double-click must not save it twice
+    }
     if (this.notes.invalid) {
       this.notes.markAsTouched();
       return;

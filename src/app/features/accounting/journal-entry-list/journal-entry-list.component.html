@@ -1,0 +1,30 @@
+<app-page-header
+  title="Journal entries"
+  description="Every money event, with its debit and its credit."
+>
+  @if (isAdmin()) {
+    <a routerLink="/journal-entries/new" class="btn-dark">New entry</a>
+  }
+</app-page-header>
+
+<app-data-table [state]="table" [columns]="columns" emptyText="No entries yet.">
+  <ng-template appCell="number" [appCellOf]="table" let-entry>
+    <a [routerLink]="['/journal-entries', entry.id]" class="link whitespace-nowrap">{{
+      entry.number
+    }}</a>
+    <!-- the description column is hidden on a phone -->
+    <span class="block text-xs break-words text-stone-500 sm:hidden">{{ entry.description }}</span>
+  </ng-template>
+
+  <ng-template appCell="entryDate" [appCellOf]="table" let-entry>
+    <span class="whitespace-nowrap">{{ entry.entryDate | date: 'd MMM y' }}</span>
+  </ng-template>
+
+  <ng-template appCell="description" [appCellOf]="table" let-entry>
+    <span class="break-words">{{ entry.description }}</span>
+  </ng-template>
+
+  <ng-template appCell="total" [appCellOf]="table" let-entry>
+    <span class="tabular-nums">{{ entry.total | number: '1.3-3' }}</span>
+  </ng-template>
+</app-data-table>

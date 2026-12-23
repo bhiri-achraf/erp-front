@@ -5,7 +5,7 @@ import { Page, PageQuery, toParams } from '../../shared/table/table.models';
 
 // The same shapes as the CustomerInvoice DTOs in the backend
 
-export type InvoiceStatus = 'UNPAID' | 'PARTIALLY_PAID' | 'PAID';
+export type InvoiceStatus = 'UNPAID' | 'PARTIALLY_PAID' | 'PAID' | 'CREDITED' | 'TO_REFUND';
 
 // one row of the list
 export interface CustomerInvoiceSummary {
@@ -18,7 +18,9 @@ export interface CustomerInvoiceSummary {
   dueDate: string;
   total: number;
   amountPaid: number;
-  remaining: number;
+  amountCredited: number; // taken back by credit notes
+  amountRefunded: number; // money we gave back
+  remaining: number; // below 0 = we owe the customer
   status: InvoiceStatus;
   overdue: boolean; // the due date is passed and something is left to pay
 }
@@ -28,6 +30,7 @@ export interface CustomerInvoiceLine {
   sku: string;
   description: string;
   quantity: number;
+  creditedQty: number;
   unitPrice: number;
   discountRate: number; // 10 = 10%
   taxRate: number;

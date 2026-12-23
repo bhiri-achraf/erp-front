@@ -68,6 +68,9 @@ export class WarehouseDialogComponent implements OnInit {
   }
 
   protected submit(): void {
+    if (this.saving()) {
+      return; // a double-click must not save it twice
+    }
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;

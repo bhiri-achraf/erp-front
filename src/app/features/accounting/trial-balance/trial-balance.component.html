@@ -1,0 +1,103 @@
+<app-page-header
+  title="Trial balance"
+  description="How much is in each account at the end of a day."
+>
+  <label for="date" class="field-label">Date</label>
+  <div class="w-44">
+    <input
+      #field
+      id="date"
+      type="date"
+      class="field-input"
+      [value]="date()"
+      [max]="today"
+      (change)="changeDate(field.value)"
+    />
+  </div>
+</app-page-header>
+
+@if (error()) {
+  <p class="alert-error" role="alert">{{ error() }}</p>
+} @else if (result(); as result) {
+  <p class="text-sm text-stone-500" role="status">
+    @if (result.accounts.length) {
+      At the end of {{ result.date | date: 'd MMM y' }}
+    } @else {
+      No journal entries up to {{ result.date | date: 'd MMM y' }}.
+    }
+  </p>
+
+  @if (!equal()) {
+    <p class="alert-error" role="alert">
+      The debits and the credits are not equal. An entry was changed outside the app.
+    </p>
+  }
+
+  @if (result.accounts.length) {
+    <section
+      class="card overflow-hidden"
+      aria-label="Balances"
+      [attr.aria-busy]="loading()"
+      [class.opacity-60]="loading()"
+    >
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th scope="col">Account</th>
+            <th scope="col" class="max-md:hidden">Type</th>
+            <th scope="col" class="text-right max-sm:hidden">Debit</th>
+            <th scope="col" class="text-right max-sm:hidden">Credit</th>
+            <th scope="col" class="text-right">Balance</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (account of result.accounts; track account.accountId) {
+            <tr>
+              <td>
+                <span class="font-mono text-xs text-stone-600">{{ account.code }}</span>
+                <span class="block break-words text-stone-900 sm:ml-2 sm:inline">{{
+                  account.name
+                }}</span>
+                <span class="block text-xs text-stone-500 md:hidden">{{
+                  typeLabel(account.type)
+                }}</span>
+              </td>
+              <td class="max-md:hidden">{{ typeLabel(account.type) }}</td>
+              <td class="text-right tabular-nums max-sm:hidden">
+                {{ account.debit | number: '1.3-3' }}
+              </td>
+              <td class="text-right tabular-nums max-sm:hidden">
+                {{ account.credit | number: '1.3-3' }}
+              </td>
+              <td class="text-right font-medium text-stone-900 tabular-nums">
+                {{ account.balance | number: '1.3-3' }}
+              </td>
+            </tr>
+          }
+        </tbody>
+        <tfoot>
+          <tr class="border-t border-stone-200 font-medium text-stone-900">
+            <td>Total</td>
+            <td class="max-md:hidden"></td>
+            <td class="text-right tabular-nums max-sm:hidden">
+              {{ result.totalDebit | number: '1.3-3' }}
+            </td>
+            <td class="text-right tabular-nums max-sm:hidden">
+              {{ result.totalCredit | number: '1.3-3' }}
+            </td>
+            <td class="text-right tabular-nums">
+              {{ result.totalDebit - result.totalCredit | number: '1.3-3' }}
+            </td>
+          </tr>
+        </tfoot>
+      </table>
+    </section>
+
+    <p class="field-hint">
+      Balance = debit − credit. Plus: what we have, or what we spent. Minus: what we owe, what we
+      earned, or what the owners put in.
+    </p>
+  }
+} @else {
+  <p class="text-sm text-stone-500" role="status">Loading…</p>
+}
