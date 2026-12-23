@@ -10,6 +10,15 @@
       <a [routerLink]="['/sales-orders', order.id, 'edit']" class="btn-secondary">Edit</a>
       <button type="button" class="btn-dark" (click)="ask('confirm')">Confirm order</button>
     }
+    @if (canInvoice()) {
+      <button
+        type="button"
+        [class]="canDeliver() ? 'btn-secondary' : 'btn-dark'"
+        (click)="askInvoice()"
+      >
+        Create invoice
+      </button>
+    }
     @if (canDeliver()) {
       <a [routerLink]="['/sales-orders', order.id, 'deliver']" class="btn-dark">Deliver goods</a>
     }
@@ -71,6 +80,7 @@
             <th scope="col">Product</th>
             <th scope="col" class="text-right">Quantity</th>
             <th scope="col" class="text-right max-md:hidden">Delivered</th>
+            <th scope="col" class="text-right max-lg:hidden">Invoiced</th>
             <th scope="col" class="text-right max-sm:hidden">Unit price</th>
             <th scope="col" class="text-right max-md:hidden">Discount</th>
             <th scope="col" class="text-right max-md:hidden">Tax</th>
@@ -96,6 +106,9 @@
               </td>
               <td class="text-right tabular-nums max-md:hidden">
                 {{ line.deliveredQty | number: '1.0-3' }}
+              </td>
+              <td class="text-right tabular-nums max-lg:hidden">
+                {{ line.invoicedQty | number: '1.0-3' }}
               </td>
               <td class="text-right tabular-nums max-sm:hidden">
                 {{ line.unitPrice | number: '1.3-3' }}
@@ -140,6 +153,9 @@
     </dl>
   </section>
 
+  @if (invoicing()) {
+    <app-invoice-dialog [order]="order" (closed)="closed()" />
+  }
   @if (asking(); as action) {
     <app-sales-action-dialog
       [order]="order"

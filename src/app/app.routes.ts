@@ -172,6 +172,14 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'invoices/:id',
+        title: 'Invoice · ERP',
+        loadComponent: () =>
+          import('./features/invoicing/invoice-detail/invoice-detail.component').then(
+            (m) => m.InvoiceDetailComponent,
+          ),
+      },
+      {
         path: 'invoices',
         title: 'Invoices · ERP',
         loadComponent: () =>

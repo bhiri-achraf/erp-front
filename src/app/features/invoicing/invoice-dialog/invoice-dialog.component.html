@@ -1,0 +1,53 @@
+<dialog
+  #dialog
+  class="card m-auto w-[calc(100%-2rem)] max-w-md p-5 backdrop:bg-ink/40 sm:p-6"
+  aria-labelledby="invoice-title"
+  (close)="closed.emit()"
+>
+  <form class="flex flex-col gap-5" (submit)="$event.preventDefault(); submit()" novalidate>
+    <div class="flex flex-col gap-1">
+      <h2 id="invoice-title" class="text-lg font-semibold text-stone-900">
+        Invoice {{ order().number }}?
+      </h2>
+      <p class="text-sm text-stone-500">
+        Everything that was delivered and is not on an invoice yet. You can't change the invoice
+        after that.
+      </p>
+    </div>
+
+    <ul class="flex flex-col divide-y divide-stone-200 text-sm">
+      @for (line of lines(); track line.id) {
+        <li class="flex flex-row justify-between gap-4 py-2">
+          <span class="min-w-0 break-words text-stone-900">{{ line.description }}</span>
+          <span class="tabular-nums">{{ line.toInvoice | number: '1.0-3' }}</span>
+        </li>
+      }
+    </ul>
+
+    <div class="flex flex-col gap-1.5">
+      <label for="invoice-notes" class="field-label">Notes (optional)</label>
+      <textarea
+        id="invoice-notes"
+        rows="2"
+        [formControl]="notes"
+        class="field-input"
+        [attr.aria-invalid]="(notes.invalid && notes.touched) || null"
+        aria-describedby="invoice-notes-error"
+      ></textarea>
+      @if (notes.invalid && notes.touched) {
+        <p id="invoice-notes-error" class="field-error">2000 characters at most.</p>
+      }
+    </div>
+
+    @if (error()) {
+      <p class="alert-error" role="alert">{{ error() }}</p>
+    }
+
+    <div class="flex flex-row justify-end gap-2">
+      <button type="button" class="btn-secondary" (click)="close()">Go back</button>
+      <button type="submit" class="btn-dark" [disabled]="saving()">
+        {{ saving() ? 'Saving…' : 'Create invoice' }}
+      </button>
+    </div>
+  </form>
+</dialog>
