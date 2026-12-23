@@ -2,6 +2,9 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { Page, PageQuery, toParams } from '../../shared/table/table.models';
+import { CreditNoteSummary } from './credit-notes.api';
+import { PaymentMethod } from './customer-payments.api';
+import { CustomerRefundSummary } from './customer-refunds.api';
 
 // The same shapes as the CustomerInvoice DTOs in the backend
 
@@ -51,6 +54,23 @@ export interface CustomerInvoice extends CustomerInvoiceSummary {
   lines: CustomerInvoiceLine[];
 }
 
+// amount = what this invoice received: the payment can pay other invoices too
+export interface InvoicePayment {
+  id: number;
+  number: string;
+  paymentDate: string;
+  method: PaymentMethod;
+  amount: number;
+  cancelledAt: string | null;
+}
+
+// everything that changed what is left to pay
+export interface CustomerInvoiceDocuments {
+  payments: InvoicePayment[];
+  creditNotes: CreditNoteSummary[];
+  refunds: CustomerRefundSummary[];
+}
+
 // no lines and no prices: the backend invoices everything that was delivered
 export interface CustomerInvoiceRequest {
   salesOrderId: number;
@@ -77,6 +97,10 @@ export class CustomerInvoicesApi {
 
   findOne(id: number): Observable<CustomerInvoice> {
     return this.http.get<CustomerInvoice>(`/api/customer-invoices/${id}`);
+  }
+
+  findDocuments(id: number): Observable<CustomerInvoiceDocuments> {
+    return this.http.get<CustomerInvoiceDocuments>(`/api/customer-invoices/${id}/documents`);
   }
 
   create(request: CustomerInvoiceRequest): Observable<CustomerInvoice> {

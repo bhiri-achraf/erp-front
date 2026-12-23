@@ -166,6 +166,13 @@
     </dl>
   </section>
 
+  <app-linked-documents [documents]="documents()" />
+  @if (documentsError()) {
+    <p class="alert-error" role="alert">
+      The documents could not be loaded: {{ documentsError() }}
+    </p>
+  }
+
   <p class="field-hint">
     An invoice can't be changed: the customer already has it.
     @if (invoice.amountCredited < invoice.total) {

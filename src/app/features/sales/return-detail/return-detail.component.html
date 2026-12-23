@@ -7,14 +7,26 @@
   @if (notice) {
     <p class="alert-success" role="status">{{ notice }}</p>
   }
-  @if (needsCredit()) {
+  @if (toCredit().length > 0) {
     <p class="alert-info">
-      <span
-        >A part was already on an invoice. If you didn't do it yet, open the invoice of
+      <span>
+        A part was already on an invoice. If you didn't do it yet, write a credit note on
+        @for (invoice of toCredit(); track invoice.id) {
+          <a
+            [routerLink]="['/invoices', invoice.id]"
+            class="font-medium whitespace-nowrap underline"
+            >{{ invoice.number }}</a>{{ $last ? '.' : ' or ' }}
+        }
+      </span>
+    </p>
+  } @else if (invoicesFailed()) {
+    <p class="alert-info">
+      <span>
+        A part was already on an invoice. If you didn't do it yet, open the invoice of
         {{ customerReturn.orderNumber }} in the
-        <a routerLink="/invoices" class="font-medium underline">invoices</a> and write a credit note
-        for the quantities below.</span
-      >
+        <a routerLink="/invoices" class="font-medium underline">invoices</a> and write a credit
+        note.
+      </span>
     </p>
   }
 
