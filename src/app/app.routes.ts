@@ -263,6 +263,23 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'journal-entries/new',
+        title: 'New journal entry · ERP',
+        canActivate: [roleGuard('ADMIN')],
+        loadComponent: () =>
+          import('./features/accounting/journal-entry-form/journal-entry-form.component').then(
+            (m) => m.JournalEntryFormComponent,
+          ),
+      },
+      {
+        path: 'journal-entries/:id',
+        title: 'Journal entry · ERP',
+        loadComponent: () =>
+          import('./features/accounting/journal-entry-detail/journal-entry-detail.component').then(
+            (m) => m.JournalEntryDetailComponent,
+          ),
+      },
+      {
         path: 'journal-entries',
         title: 'Journal entries · ERP',
         loadComponent: () =>
