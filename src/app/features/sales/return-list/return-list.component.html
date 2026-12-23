@@ -1,0 +1,36 @@
+<app-page-header
+  title="Returns"
+  description="Goods that came back from customers. To record one, open its delivery."
+>
+  <a routerLink="/deliveries" class="btn-secondary">Deliveries</a>
+</app-page-header>
+
+<app-data-table [state]="table" [columns]="columns" emptyText="No returns yet.">
+  <ng-template appCell="number" [appCellOf]="table" let-row>
+    <a [routerLink]="['/returns', row.id]" class="link whitespace-nowrap">{{ row.number }}</a>
+    <!-- the customer column is hidden on a phone -->
+    <span class="block text-xs text-stone-500 sm:hidden">{{ row.customerName }}</span>
+  </ng-template>
+
+  <ng-template appCell="deliveryNumber" [appCellOf]="table" let-row>
+    <a [routerLink]="['/deliveries', row.deliveryId]" class="link whitespace-nowrap">{{
+      row.deliveryNumber
+    }}</a>
+  </ng-template>
+
+  <ng-template appCell="customerName" [appCellOf]="table" let-row>{{
+    row.customerName
+  }}</ng-template>
+
+  <ng-template appCell="returnDate" [appCellOf]="table" let-row>
+    <span class="whitespace-nowrap">{{ row.returnDate | date: 'd MMM y' }}</span>
+  </ng-template>
+
+  <ng-template appCell="reason" [appCellOf]="table" let-row>
+    <span class="line-clamp-2 break-words">{{ row.reason }}</span>
+  </ng-template>
+
+  <ng-template appCell="warehouseName" [appCellOf]="table" let-row>{{
+    row.warehouseName
+  }}</ng-template>
+</app-data-table>

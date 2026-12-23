@@ -28,6 +28,7 @@ export interface SalesOrderLine {
   quantity: number;
   deliveredQty: number;
   invoicedQty: number;
+  toInvoiceQty: number; // delivered, not on an invoice, and the customer kept it
   unitPrice: number;
   discountRate: number; // 10 = 10%
   taxRate: number;
@@ -66,17 +67,9 @@ export interface SalesOrderRequest {
   lines: SalesOrderLineRequest[];
 }
 
-// what was delivered and is not on an invoice yet, like getToInvoiceQty in SalesOrderLine.java
-export function linesToInvoice(order: SalesOrder): (SalesOrderLine & { toInvoice: number })[] {
-  return (
-    order.lines
-      // 0.3 - 0.1 is 0.19999999999999998 in JavaScript
-      .map((line) => ({
-        ...line,
-        toInvoice: Number((line.deliveredQty - line.invoicedQty).toFixed(3)),
-      }))
-      .filter((line) => line.toInvoice > 0)
-  );
+// what the next invoice will have
+export function linesToInvoice(order: SalesOrder): SalesOrderLine[] {
+  return order.lines.filter((line) => line.toInvoiceQty > 0);
 }
 
 @Injectable({ providedIn: 'root' })

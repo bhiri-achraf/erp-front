@@ -1,0 +1,107 @@
+@if (customerReturn(); as customerReturn) {
+  <app-page-header
+    [title]="customerReturn.number"
+    [crumbs]="[{ label: 'Returns', link: '/returns' }, { label: customerReturn.number }]"
+  />
+
+  @if (notice) {
+    <p class="alert-success" role="status">{{ notice }}</p>
+  }
+  @if (needsCredit()) {
+    <p class="alert-info">
+      <span
+        >A part was already on an invoice. If you didn't do it yet, open the invoice of
+        {{ customerReturn.orderNumber }} in the
+        <a routerLink="/invoices" class="font-medium underline">invoices</a> and write a credit note
+        for the quantities below.</span
+      >
+    </p>
+  }
+
+  <section class="card p-5 sm:p-6" aria-label="Return">
+    <dl class="grid grid-cols-2 gap-x-6 gap-y-5 text-sm md:grid-cols-3">
+      <div class="flex flex-col gap-1">
+        <dt class="text-stone-500">Delivery</dt>
+        <dd>
+          <a [routerLink]="['/deliveries', customerReturn.deliveryId]" class="link">{{
+            customerReturn.deliveryNumber
+          }}</a>
+        </dd>
+      </div>
+      <div class="flex flex-col gap-1">
+        <dt class="text-stone-500">Sales order</dt>
+        <dd>
+          <a [routerLink]="['/sales-orders', customerReturn.salesOrderId]" class="link">{{
+            customerReturn.orderNumber
+          }}</a>
+        </dd>
+      </div>
+      <div class="flex flex-col gap-1">
+        <dt class="text-stone-500">Customer</dt>
+        <dd class="font-medium break-words text-stone-900">{{ customerReturn.customerName }}</dd>
+      </div>
+      <div class="flex flex-col gap-1">
+        <dt class="text-stone-500">Came back on</dt>
+        <dd class="text-stone-900">{{ customerReturn.returnDate | date: 'd MMM y' }}</dd>
+      </div>
+      <div class="flex flex-col gap-1">
+        <dt class="text-stone-500">Warehouse</dt>
+        <dd class="text-stone-900">{{ customerReturn.warehouseName }}</dd>
+      </div>
+      <div class="flex flex-col gap-1">
+        <dt class="text-stone-500">Saved by</dt>
+        <dd class="text-stone-900">
+          {{ customerReturn.createdBy }}, {{ customerReturn.createdAt | date: 'd MMM y, HH:mm' }}
+        </dd>
+      </div>
+      <div class="col-span-full flex flex-col gap-1">
+        <dt class="text-stone-500">Reason</dt>
+        <dd class="break-words text-stone-900">{{ customerReturn.reason }}</dd>
+      </div>
+    </dl>
+  </section>
+
+  <section class="card overflow-hidden" aria-label="Lines">
+    <div class="overflow-x-auto">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th scope="col">Product</th>
+            <th scope="col" class="text-right">Came back</th>
+            <th scope="col" class="text-right">To credit</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (line of customerReturn.lines; track line.id) {
+            <tr>
+              <td>
+                <span class="font-medium text-stone-900">{{ line.description }}</span>
+                <span class="block text-xs text-stone-500">{{ line.sku }}</span>
+              </td>
+              <td class="text-right text-stone-900 tabular-nums">
+                {{ line.quantity | number: '1.0-3' }}
+              </td>
+              <td class="text-right tabular-nums">
+                {{ line.toCreditQty > 0 ? (line.toCreditQty | number: '1.0-3') : '—' }}
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <p class="field-hint">
+    A return can't be changed. If the goods are broken, take them out with a stock adjustment.
+  </p>
+} @else {
+  <app-page-header
+    title="Return"
+    [crumbs]="[{ label: 'Returns', link: '/returns' }, { label: 'Return' }]"
+  />
+  @if (error()) {
+    <p class="alert-error" role="alert">{{ error() }}</p>
+  } @else {
+    <p class="text-sm text-stone-500" role="status">Loading…</p>
+  }
+}

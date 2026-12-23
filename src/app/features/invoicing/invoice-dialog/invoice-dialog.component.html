@@ -19,7 +19,7 @@
       @for (line of lines(); track line.id) {
         <li class="flex flex-row justify-between gap-4 py-2">
           <span class="min-w-0 break-words text-stone-900">{{ line.description }}</span>
-          <span class="tabular-nums">{{ line.toInvoice | number: '1.0-3' }}</span>
+          <span class="tabular-nums">{{ line.toInvoiceQty | number: '1.0-3' }}</span>
         </li>
       }
     </ul>

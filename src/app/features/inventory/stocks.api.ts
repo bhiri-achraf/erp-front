@@ -17,7 +17,7 @@ export interface StockLevel {
   updatedAt: string | null;
 }
 
-export type StockType = 'RECEIPT' | 'DELIVERY' | 'ADJUSTMENT';
+export type StockType = 'RECEIPT' | 'DELIVERY' | 'RETURN' | 'ADJUSTMENT';
 
 export interface StockMovement {
   id: number;

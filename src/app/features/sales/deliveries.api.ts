@@ -23,6 +23,7 @@ export interface DeliveryLine {
   sku: string;
   description: string;
   quantity: number;
+  returnedQty: number; // how much came back
 }
 
 export interface Delivery extends DeliverySummary {
