@@ -35,6 +35,7 @@ export class InvoiceDetailComponent implements OnInit {
   protected readonly error = signal<string | null>(null);
   protected readonly notice: string | null =
     inject(Router).currentNavigation()?.extras.state?.['notice'] ?? null;
+  // to record a payment, or to write a credit note
   protected readonly canPay = computed(
     () => this.auth.roles().includes('ADMIN') && (this.invoice()?.remaining ?? 0) > 0,
   );

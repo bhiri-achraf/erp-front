@@ -72,6 +72,7 @@ export const MENU: MenuSection[] = [
         icon: 'file',
         children: [
           { label: 'Invoices', path: '/invoices' },
+          { label: 'Credit notes', path: '/credit-notes' },
           { label: 'Payments', path: '/payments' },
         ],
       },

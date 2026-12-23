@@ -6,23 +6,38 @@ import { Page, PageQuery, toParams } from '../../shared/table/table.models';
 // The same shapes as the JournalEntry DTOs in the backend
 
 export type JournalSource =
-  'CUSTOMER_INVOICE' | 'CUSTOMER_PAYMENT' | 'SUPPLIER_BILL' | 'SUPPLIER_PAYMENT';
+  'CUSTOMER_INVOICE' | 'CUSTOMER_PAYMENT' | 'CREDIT_NOTE' | 'SUPPLIER_BILL' | 'SUPPLIER_PAYMENT';
 
 // The page of the document that wrote an entry.
-// cancel = what to cancel to take the entry back; an invoice can't be cancelled.
-export const JOURNAL_SOURCES: Record<
-  JournalSource,
-  { label: string; path: string; cancel: string | null }
-> = {
-  CUSTOMER_INVOICE: { label: 'Customer invoice', path: '/invoices', cancel: null },
-  CUSTOMER_PAYMENT: { label: 'Customer payment', path: '/payments', cancel: 'the payment' },
-  SUPPLIER_BILL: { label: 'Supplier bill', path: '/supplier-bills', cancel: 'the bill' },
-  SUPPLIER_PAYMENT: {
-    label: 'Supplier payment',
-    path: '/supplier-payments',
-    cancel: 'the payment',
-  },
-};
+// undo = how to take the entry back.
+export const JOURNAL_SOURCES: Record<JournalSource, { label: string; path: string; undo: string }> =
+  {
+    CUSTOMER_INVOICE: {
+      label: 'Customer invoice',
+      path: '/invoices',
+      undo: 'To take it back, write a credit note for the invoice.',
+    },
+    CREDIT_NOTE: {
+      label: 'Credit note',
+      path: '/credit-notes',
+      undo: "A credit note can't be cancelled, so this entry stays.",
+    },
+    CUSTOMER_PAYMENT: {
+      label: 'Customer payment',
+      path: '/payments',
+      undo: 'To take it back, cancel the payment.',
+    },
+    SUPPLIER_BILL: {
+      label: 'Supplier bill',
+      path: '/supplier-bills',
+      undo: 'To take it back, cancel the bill.',
+    },
+    SUPPLIER_PAYMENT: {
+      label: 'Supplier payment',
+      path: '/supplier-payments',
+      undo: 'To take it back, cancel the payment.',
+    },
+  };
 
 // one row of the list
 export interface JournalEntrySummary {

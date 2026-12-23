@@ -222,6 +222,31 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'invoices/:id/credit',
+        title: 'New credit note · ERP',
+        canActivate: [roleGuard('ADMIN')],
+        loadComponent: () =>
+          import('./features/invoicing/credit-note-form/credit-note-form.component').then(
+            (m) => m.CreditNoteFormComponent,
+          ),
+      },
+      {
+        path: 'credit-notes/:id',
+        title: 'Credit note · ERP',
+        loadComponent: () =>
+          import('./features/invoicing/credit-note-detail/credit-note-detail.component').then(
+            (m) => m.CreditNoteDetailComponent,
+          ),
+      },
+      {
+        path: 'credit-notes',
+        title: 'Credit notes · ERP',
+        loadComponent: () =>
+          import('./features/invoicing/credit-note-list/credit-note-list.component').then(
+            (m) => m.CreditNoteListComponent,
+          ),
+      },
+      {
         path: 'invoices/:id',
         title: 'Invoice · ERP',
         loadComponent: () =>

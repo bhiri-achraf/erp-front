@@ -5,6 +5,7 @@ const LOOK: Record<InvoiceStatus, { label: string; color: string }> = {
   UNPAID: { label: 'Unpaid', color: 'badge-stone' },
   PARTIALLY_PAID: { label: 'Partly paid', color: 'badge-amber' },
   PAID: { label: 'Paid', color: 'badge-green' },
+  CREDITED: { label: 'Credited', color: 'badge-brand' }, // a credit note took everything back
 };
 
 // a customer invoice or a supplier bill

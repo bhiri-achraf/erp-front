@@ -1,0 +1,38 @@
+<app-page-header
+  title="Credit notes"
+  description="What customers don't have to pay any more. To create one, open its invoice."
+>
+  <a routerLink="/invoices" class="btn-secondary">Invoices</a>
+</app-page-header>
+
+<app-data-table [state]="table" [columns]="columns" emptyText="No credit notes yet.">
+  <ng-template appCell="number" [appCellOf]="table" let-note>
+    <a [routerLink]="['/credit-notes', note.id]" class="link whitespace-nowrap">{{
+      note.number
+    }}</a>
+    <!-- the customer column is hidden on a phone -->
+    <span class="block text-xs text-stone-500 sm:hidden">{{ note.customerName }}</span>
+  </ng-template>
+
+  <ng-template appCell="invoiceNumber" [appCellOf]="table" let-note>
+    <a [routerLink]="['/invoices', note.invoiceId]" class="link whitespace-nowrap">{{
+      note.invoiceNumber
+    }}</a>
+  </ng-template>
+
+  <ng-template appCell="customerName" [appCellOf]="table" let-note>{{
+    note.customerName
+  }}</ng-template>
+
+  <ng-template appCell="issueDate" [appCellOf]="table" let-note>
+    <span class="whitespace-nowrap">{{ note.issueDate | date: 'd MMM y' }}</span>
+  </ng-template>
+
+  <ng-template appCell="reason" [appCellOf]="table" let-note>
+    <span class="break-words">{{ note.reason }}</span>
+  </ng-template>
+
+  <ng-template appCell="total" [appCellOf]="table" let-note>
+    <span class="tabular-nums">{{ note.total | number: '1.3-3' }}</span>
+  </ng-template>
+</app-data-table>

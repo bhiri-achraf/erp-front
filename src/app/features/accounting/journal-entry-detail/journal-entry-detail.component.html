@@ -91,10 +91,8 @@
 
   @if (!entry.reversedById && !entry.reversalOfId) {
     <p class="field-hint">
-      @if (source()?.cancel; as document) {
-        The app wrote this entry. To take it back, cancel {{ document }}.
-      } @else if (source()) {
-        The app wrote this entry for the invoice, so it can't be reversed here.
+      @if (source(); as source) {
+        The app wrote this entry. {{ source.undo }}
       } @else {
         An entry can't be changed or deleted. If something is wrong, reverse it and write a new one.
       }
