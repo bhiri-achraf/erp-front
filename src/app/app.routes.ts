@@ -73,6 +73,15 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'purchase-orders/:id/bill',
+        title: 'Enter supplier bill · ERP',
+        canActivate: [roleGuard('ADMIN')],
+        loadComponent: () =>
+          import('./features/purchasing/supplier-bill-form/supplier-bill-form.component').then(
+            (m) => m.SupplierBillFormComponent,
+          ),
+      },
+      {
         path: 'goods-receipts/:id',
         title: 'Goods receipt · ERP',
         loadComponent: () =>
@@ -86,6 +95,22 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/purchasing/goods-receipt-list/goods-receipt-list.component').then(
             (m) => m.GoodsReceiptListComponent,
+          ),
+      },
+      {
+        path: 'supplier-bills/:id',
+        title: 'Supplier bill · ERP',
+        loadComponent: () =>
+          import('./features/purchasing/supplier-bill-detail/supplier-bill-detail.component').then(
+            (m) => m.SupplierBillDetailComponent,
+          ),
+      },
+      {
+        path: 'supplier-bills',
+        title: 'Supplier bills · ERP',
+        loadComponent: () =>
+          import('./features/purchasing/supplier-bill-list/supplier-bill-list.component').then(
+            (m) => m.SupplierBillListComponent,
           ),
       },
       {

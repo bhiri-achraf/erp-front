@@ -41,6 +41,7 @@ export const MENU: MenuSection[] = [
         children: [
           { label: 'Purchase orders', path: '/purchase-orders' },
           { label: 'Goods receipts', path: '/goods-receipts' },
+          { label: 'Supplier bills', path: '/supplier-bills' },
         ],
       },
       {

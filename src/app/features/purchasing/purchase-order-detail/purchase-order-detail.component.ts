@@ -17,7 +17,7 @@ import {
   OrderAction,
   OrderActionDialogComponent,
 } from '../order-action-dialog/order-action-dialog.component';
-import { PurchaseOrder, PurchaseOrdersApi } from '../purchase-orders.api';
+import { PurchaseOrder, PurchaseOrdersApi, linesToBill } from '../purchase-orders.api';
 import { PurchaseStatusComponent } from '../purchase-status.component';
 
 @Component({
@@ -58,6 +58,11 @@ export class PurchaseOrderDetailComponent implements OnInit {
   protected readonly canReceive = computed(() => {
     const status = this.order()?.status;
     return this.isAdmin() && (status === 'CONFIRMED' || status === 'PARTIALLY_RECEIVED');
+  });
+  // goods arrived, and the supplier's bill for them is not entered yet
+  protected readonly canBill = computed(() => {
+    const order = this.order();
+    return this.isAdmin() && order !== null && linesToBill(order).length > 0;
   });
 
   ngOnInit(): void {

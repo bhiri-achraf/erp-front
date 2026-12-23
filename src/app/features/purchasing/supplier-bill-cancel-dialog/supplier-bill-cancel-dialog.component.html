@@ -1,0 +1,28 @@
+<dialog
+  #dialog
+  class="card m-auto w-[calc(100%-2rem)] max-w-md p-5 backdrop:bg-ink/40 sm:p-6"
+  aria-labelledby="action-title"
+  (close)="closed.emit()"
+>
+  <div class="flex flex-col gap-5">
+    <div class="flex flex-col gap-1">
+      <h2 id="action-title" class="text-lg font-semibold text-stone-900">
+        Cancel {{ bill().number }}?
+      </h2>
+      <p class="text-sm text-stone-500">
+        For a typing mistake. You can then enter the bill again. You can't undo this.
+      </p>
+    </div>
+
+    @if (error()) {
+      <p class="alert-error" role="alert">{{ error() }}</p>
+    }
+
+    <div class="flex flex-row justify-end gap-2">
+      <button type="button" class="btn-secondary" (click)="close()">Go back</button>
+      <button type="button" class="btn-danger" [disabled]="saving()" (click)="submit()">
+        {{ saving() ? 'Saving…' : 'Cancel bill' }}
+      </button>
+    </div>
+  </div>
+</dialog>

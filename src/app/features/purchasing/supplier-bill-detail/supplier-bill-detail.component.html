@@ -1,0 +1,137 @@
+@if (bill(); as bill) {
+  <app-page-header
+    [title]="bill.number"
+    [crumbs]="[{ label: 'Supplier bills', link: '/supplier-bills' }, { label: bill.number }]"
+  >
+    @if (canCancel()) {
+      <button type="button" class="btn-secondary" (click)="askCancel()">Cancel bill</button>
+    }
+  </app-page-header>
+
+  @if (notice()) {
+    <p class="alert-success" role="status">{{ notice() }}</p>
+  }
+  @if (bill.cancelledAt) {
+    <p class="alert-info" role="status">
+      Cancelled on {{ bill.cancelledAt | date: 'd MMM y, HH:mm' }}. Don't pay this one: the goods
+      can be billed again.
+    </p>
+  }
+
+  <section class="card p-5 sm:p-6" aria-label="Bill">
+    <dl class="grid grid-cols-2 gap-x-6 gap-y-5 text-sm md:grid-cols-3">
+      <div class="flex flex-col gap-1">
+        <dt class="text-stone-500">Supplier</dt>
+        <dd class="font-medium text-stone-900">{{ bill.supplierName }}</dd>
+      </div>
+      <div class="flex flex-col gap-1">
+        <dt class="text-stone-500">Their bill number</dt>
+        <dd class="font-medium break-words text-stone-900">{{ bill.supplierReference }}</dd>
+      </div>
+      <div class="flex flex-col gap-1">
+        <dt class="text-stone-500">Purchase order</dt>
+        <dd>
+          <a [routerLink]="['/purchase-orders', bill.purchaseOrderId]" class="link">{{
+            bill.orderNumber
+          }}</a>
+        </dd>
+      </div>
+      <div class="flex flex-col gap-1">
+        <dt class="text-stone-500">Bill date</dt>
+        <dd class="text-stone-900">{{ bill.billDate | date: 'd MMM y' }}</dd>
+      </div>
+      <div class="flex flex-col gap-1">
+        <dt class="text-stone-500">Pay before</dt>
+        <dd class="text-stone-900">{{ bill.dueDate | date: 'd MMM y' }}</dd>
+      </div>
+      <div class="flex flex-col gap-1">
+        <dt class="text-stone-500">Saved by</dt>
+        <dd class="text-stone-900">
+          {{ bill.createdBy }}, {{ bill.createdAt | date: 'd MMM y, HH:mm' }}
+        </dd>
+      </div>
+      @if (bill.notes) {
+        <div class="col-span-full flex flex-col gap-1">
+          <dt class="text-stone-500">Notes</dt>
+          <dd class="break-words whitespace-pre-line text-stone-900">{{ bill.notes }}</dd>
+        </div>
+      }
+    </dl>
+  </section>
+
+  <section class="card overflow-hidden" aria-label="Lines">
+    <div class="overflow-x-auto">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th scope="col">Product</th>
+            <th scope="col" class="text-right">Quantity</th>
+            <th scope="col" class="text-right max-sm:hidden">Unit price</th>
+            <th scope="col" class="text-right max-md:hidden">Tax</th>
+            <th scope="col" class="text-right">Subtotal</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (line of bill.lines; track line.id) {
+            <tr>
+              <td>
+                <span class="font-medium text-stone-900">{{ line.description }}</span>
+                <span class="block text-xs text-stone-500">{{ line.sku }}</span>
+              </td>
+              <td class="text-right tabular-nums">{{ line.quantity | number: '1.0-3' }}</td>
+              <td class="text-right tabular-nums max-sm:hidden">
+                {{ line.unitPrice | number: '1.3-3' }}
+              </td>
+              <td class="text-right tabular-nums max-md:hidden">
+                {{ line.taxRate | number: '1.0-2' }}%
+              </td>
+              <td class="text-right text-stone-900 tabular-nums">
+                {{ line.lineSubtotal | number: '1.3-3' }}
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <dl
+      class="flex flex-col gap-2 border-t border-stone-200 p-4 text-sm tabular-nums sm:ml-auto sm:w-80 sm:border-t-0"
+    >
+      <div class="flex flex-row justify-between gap-4">
+        <dt class="text-stone-500">Subtotal</dt>
+        <dd>{{ bill.subtotal | number: '1.3-3' }}</dd>
+      </div>
+      <div class="flex flex-row justify-between gap-4">
+        <dt class="text-stone-500">Tax</dt>
+        <dd>{{ bill.taxTotal | number: '1.3-3' }}</dd>
+      </div>
+      <div
+        class="flex flex-row justify-between gap-4 border-t border-stone-200 pt-2 font-semibold text-stone-900"
+      >
+        <dt>Total</dt>
+        <dd>{{ bill.total | number: '1.3-3' }}</dd>
+      </div>
+    </dl>
+  </section>
+
+  <p class="field-hint">
+    A bill can't be changed. If something is wrong, cancel it and enter it again.
+  </p>
+
+  @if (cancelling()) {
+    <app-supplier-bill-cancel-dialog
+      [bill]="bill"
+      (cancelled)="cancelled($event)"
+      (closed)="closed()"
+    />
+  }
+} @else {
+  <app-page-header
+    title="Supplier bill"
+    [crumbs]="[{ label: 'Supplier bills', link: '/supplier-bills' }, { label: 'Bill' }]"
+  />
+  @if (error()) {
+    <p class="alert-error" role="alert">{{ error() }}</p>
+  } @else {
+    <p class="text-sm text-stone-500" role="status">Loading…</p>
+  }
+}
