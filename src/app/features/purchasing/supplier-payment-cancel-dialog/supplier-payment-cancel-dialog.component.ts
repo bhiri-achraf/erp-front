@@ -39,6 +39,9 @@ export class SupplierPaymentCancelDialogComponent {
   }
 
   protected submit(): void {
+    if (this.saving()) {
+      return; // a double-click must not save it twice
+    }
     this.saving.set(true);
     this.error.set(null);
     this.api.cancel(this.payment().id).subscribe({

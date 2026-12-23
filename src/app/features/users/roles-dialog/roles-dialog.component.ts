@@ -47,6 +47,9 @@ export class RolesDialogComponent {
   }
 
   protected save(): void {
+    if (this.saving()) {
+      return; // a double-click must not save it twice
+    }
     this.saving.set(true);
     this.error.set(null);
     this.api.updateRoles(this.user().id, this.roles()).subscribe({

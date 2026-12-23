@@ -61,6 +61,9 @@ export class SalesActionDialogComponent {
   }
 
   protected submit(): void {
+    if (this.saving()) {
+      return; // a double-click must not save it twice
+    }
     this.saving.set(true);
     this.error.set(null);
     const { id } = this.order();

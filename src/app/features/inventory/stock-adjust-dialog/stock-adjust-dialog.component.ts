@@ -112,6 +112,9 @@ export class StockAdjustDialogComponent implements OnInit {
   }
 
   protected submit(): void {
+    if (this.saving()) {
+      return; // a double-click must not save it twice
+    }
     const { productId, warehouseId, note } = this.form.getRawValue();
     if (this.form.invalid || productId === null || warehouseId === null) {
       this.form.markAllAsTouched();

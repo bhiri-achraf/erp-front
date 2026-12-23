@@ -45,6 +45,9 @@ export class TerminateDialogComponent {
   }
 
   protected submit(): void {
+    if (this.saving()) {
+      return; // a double-click must not save it twice
+    }
     if (this.date.invalid) {
       this.date.markAsTouched();
       return;
