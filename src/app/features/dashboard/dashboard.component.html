@@ -1,0 +1,78 @@
+<app-page-header title="Dashboard" description="What needs your attention today." />
+
+@if (isAdmin) {
+  @if (money(); as money) {
+    <section class="card p-5 sm:p-6" aria-labelledby="sales-title">
+      <h2 id="sales-title" class="text-base font-semibold text-stone-900">Sales</h2>
+      <dl class="mt-4 grid gap-x-6 gap-y-5 sm:grid-cols-2">
+        <div class="flex flex-col gap-1">
+          <dt class="text-sm text-stone-500">{{ thisMonth | date: 'MMMM' }}, until today</dt>
+          <dd class="text-2xl font-semibold tracking-tight text-stone-900 sm:text-3xl">
+            {{ money.salesThisMonth | number: '1.3-3' }}
+          </dd>
+        </div>
+        <div class="flex flex-col gap-1">
+          <dt class="text-sm text-stone-500">{{ lastMonth | date: 'MMMM' }}, the whole month</dt>
+          <dd class="text-2xl font-semibold tracking-tight text-stone-500 sm:text-3xl">
+            {{ money.salesLastMonth | number: '1.3-3' }}
+          </dd>
+        </div>
+      </dl>
+      <p class="field-hint mt-4">Invoices minus credit notes, without tax.</p>
+    </section>
+
+    <div class="grid items-start gap-6 lg:grid-cols-2">
+      <app-attention-card
+        title="Late invoices"
+        [count]="money.lateInvoices.count"
+        [summary]="`${money.lateInvoices.count} · ${amount(money.lateInvoices.amount)} to receive`"
+        empty="No customer is late."
+        [rows]="lateInvoices()"
+        listLink="/invoices"
+        listLabel="All invoices"
+      />
+      <app-attention-card
+        title="Bills to pay"
+        [count]="money.billsToPay.count"
+        [summary]="`${money.billsToPay.count} · ${amount(money.billsToPay.amount)} late or due in 7 days`"
+        empty="Nothing to pay in the next 7 days."
+        [rows]="bills()"
+        listLink="/supplier-bills"
+        listLabel="All bills"
+      />
+    </div>
+  } @else if (moneyError()) {
+    <p class="alert-error" role="alert">The money could not be loaded: {{ moneyError() }}</p>
+  } @else {
+    <p class="text-sm text-stone-500" role="status">Loading…</p>
+  }
+}
+
+@if (work(); as work) {
+  <div class="grid items-start gap-6 lg:grid-cols-2">
+    <app-attention-card
+      title="Orders to deliver"
+      [count]="work.ordersToDeliver"
+      [summary]="`${work.ordersToDeliver} confirmed, not completely delivered`"
+      empty="Everything is delivered."
+      [rows]="orders()"
+      listLink="/sales-orders"
+      listLabel="All orders"
+    />
+    <app-attention-card
+      title="Low stock"
+      [count]="work.lowStockProducts"
+      [summary]="`${work.lowStockProducts} at or under the reorder level`"
+      empty="No product is under its reorder level."
+      [rows]="lowStock()"
+      listLink="/stock-levels"
+      listLabel="Stock levels"
+    />
+  </div>
+} @else if (workError()) {
+  <p class="alert-error" role="alert">
+    The orders and the stock could not be loaded: {{ workError() }}
+  </p>
+} @else {
+  <p class="text-sm text-stone-500" role="status">Loading…</p>
+}
