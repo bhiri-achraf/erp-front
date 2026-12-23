@@ -38,6 +38,49 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'purchase-orders/new',
+        title: 'New purchase order · ERP',
+        canActivate: [roleGuard('ADMIN')],
+        loadComponent: () =>
+          import('./features/purchasing/purchase-order-form/purchase-order-form.component').then(
+            (m) => m.PurchaseOrderFormComponent,
+          ),
+      },
+      {
+        path: 'purchase-orders/:id',
+        title: 'Purchase order · ERP',
+        loadComponent: () =>
+          import('./features/purchasing/purchase-order-detail/purchase-order-detail.component').then(
+            (m) => m.PurchaseOrderDetailComponent,
+          ),
+      },
+      {
+        path: 'purchase-orders/:id/edit',
+        title: 'Edit purchase order · ERP',
+        canActivate: [roleGuard('ADMIN')],
+        loadComponent: () =>
+          import('./features/purchasing/purchase-order-form/purchase-order-form.component').then(
+            (m) => m.PurchaseOrderFormComponent,
+          ),
+      },
+      {
+        path: 'purchase-orders/:id/receive',
+        title: 'Receive goods · ERP',
+        canActivate: [roleGuard('ADMIN')],
+        loadComponent: () =>
+          import('./features/purchasing/goods-receipt-form/goods-receipt-form.component').then(
+            (m) => m.GoodsReceiptFormComponent,
+          ),
+      },
+      {
+        path: 'goods-receipts/:id',
+        title: 'Goods receipt · ERP',
+        loadComponent: () =>
+          import('./features/purchasing/goods-receipt-detail/goods-receipt-detail.component').then(
+            (m) => m.GoodsReceiptDetailComponent,
+          ),
+      },
+      {
         path: 'goods-receipts',
         title: 'Goods receipts · ERP',
         loadComponent: () =>
@@ -51,6 +94,32 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/sales/sales-order-list/sales-order-list.component').then(
             (m) => m.SalesOrderListComponent,
+          ),
+      },
+      {
+        path: 'sales-orders/new',
+        title: 'New sales order · ERP',
+        canActivate: [roleGuard('ADMIN')],
+        loadComponent: () =>
+          import('./features/sales/sales-order-form/sales-order-form.component').then(
+            (m) => m.SalesOrderFormComponent,
+          ),
+      },
+      {
+        path: 'sales-orders/:id',
+        title: 'Sales order · ERP',
+        loadComponent: () =>
+          import('./features/sales/sales-order-detail/sales-order-detail.component').then(
+            (m) => m.SalesOrderDetailComponent,
+          ),
+      },
+      {
+        path: 'sales-orders/:id/edit',
+        title: 'Edit sales order · ERP',
+        canActivate: [roleGuard('ADMIN')],
+        loadComponent: () =>
+          import('./features/sales/sales-order-form/sales-order-form.component').then(
+            (m) => m.SalesOrderFormComponent,
           ),
       },
       {

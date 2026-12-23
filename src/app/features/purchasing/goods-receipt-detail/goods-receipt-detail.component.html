@@ -1,0 +1,89 @@
+@if (receipt(); as receipt) {
+  <app-page-header
+    [title]="receipt.number"
+    [crumbs]="[{ label: 'Goods receipts', link: '/goods-receipts' }, { label: receipt.number }]"
+  />
+
+  @if (notice) {
+    <p class="alert-success" role="status">{{ notice }}</p>
+  }
+
+  <section class="card p-5 sm:p-6" aria-label="Receipt">
+    <dl class="grid grid-cols-2 gap-x-6 gap-y-5 text-sm md:grid-cols-3">
+      <div class="flex flex-col gap-1">
+        <dt class="text-stone-500">Purchase order</dt>
+        <dd>
+          <a [routerLink]="['/purchase-orders', receipt.purchaseOrderId]" class="link">{{
+            receipt.orderNumber
+          }}</a>
+        </dd>
+      </div>
+      <div class="flex flex-col gap-1">
+        <dt class="text-stone-500">Supplier</dt>
+        <dd class="font-medium text-stone-900">{{ receipt.supplierName }}</dd>
+      </div>
+      <div class="flex flex-col gap-1">
+        <dt class="text-stone-500">Warehouse</dt>
+        <dd class="text-stone-900">{{ receipt.warehouseName }}</dd>
+      </div>
+      <div class="flex flex-col gap-1">
+        <dt class="text-stone-500">Received on</dt>
+        <dd class="text-stone-900">{{ receipt.receiptDate | date: 'd MMM y' }}</dd>
+      </div>
+      <div class="flex flex-col gap-1">
+        <dt class="text-stone-500">Saved by</dt>
+        <dd class="text-stone-900">{{ receipt.createdBy }}</dd>
+      </div>
+      <div class="flex flex-col gap-1">
+        <dt class="text-stone-500">Saved at</dt>
+        <dd class="text-stone-900">{{ receipt.createdAt | date: 'd MMM y, HH:mm' }}</dd>
+      </div>
+      @if (receipt.notes) {
+        <div class="col-span-full flex flex-col gap-1">
+          <dt class="text-stone-500">Notes</dt>
+          <dd class="break-words whitespace-pre-line text-stone-900">{{ receipt.notes }}</dd>
+        </div>
+      }
+    </dl>
+  </section>
+
+  <section class="card overflow-hidden" aria-label="Lines">
+    <div class="overflow-x-auto">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th scope="col">Product</th>
+            <th scope="col" class="text-right">Received</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (line of receipt.lines; track line.id) {
+            <tr>
+              <td>
+                <span class="font-medium text-stone-900">{{ line.description }}</span>
+                <span class="block text-xs text-stone-500">{{ line.sku }}</span>
+              </td>
+              <td class="text-right text-stone-900 tabular-nums">
+                {{ line.quantity | number: '1.0-3' }}
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <p class="field-hint">
+    A receipt can't be changed. If the count was wrong, correct it with a stock adjustment.
+  </p>
+} @else {
+  <app-page-header
+    title="Goods receipt"
+    [crumbs]="[{ label: 'Goods receipts', link: '/goods-receipts' }, { label: 'Receipt' }]"
+  />
+  @if (error()) {
+    <p class="alert-error" role="alert">{{ error() }}</p>
+  } @else {
+    <p class="text-sm text-stone-500" role="status">Loading…</p>
+  }
+}
