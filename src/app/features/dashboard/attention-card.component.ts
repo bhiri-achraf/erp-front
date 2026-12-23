@@ -23,7 +23,9 @@ export interface AttentionRow {
         <h2 class="text-base font-semibold text-stone-900">{{ title() }}</h2>
         <p class="text-sm text-stone-500 tabular-nums">{{ count() > 0 ? summary() : empty() }}</p>
       </div>
-      <a [routerLink]="listLink()" class="link shrink-0 text-sm">{{ listLabel() }}</a>
+      <a [routerLink]="listLink()" [queryParams]="listParams()" class="link shrink-0 text-sm">{{
+        listLabel()
+      }}</a>
     </div>
     @if (rows().length > 0) {
       <ul class="flex flex-col divide-y divide-stone-200 border-t border-stone-200">
@@ -58,6 +60,7 @@ export class AttentionCardComponent {
   readonly empty = input.required<string>(); // when there are none
   readonly rows = input.required<AttentionRow[]>();
   readonly listLink = input.required<string>();
+  readonly listParams = input<Record<string, string>>({}); // the filters of the list
   readonly listLabel = input.required<string>();
   protected readonly hidden = computed(() => this.count() - this.rows().length);
 }

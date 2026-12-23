@@ -421,7 +421,7 @@ export const routes: Routes = [
       {
         path: 'employees',
         title: 'Employees · ERP',
-        canActivate: [roleGuard('ADMIN')],
+        canActivate: [roleGuard('ADMIN', 'VIEWER')],
         loadComponent: () =>
           import('./features/hr/employee-list/employee-list.component').then(
             (m) => m.EmployeeListComponent,
@@ -438,7 +438,7 @@ export const routes: Routes = [
       {
         path: 'users',
         title: 'Users · ERP',
-        canActivate: [roleGuard('ADMIN')],
+        canActivate: [roleGuard('ADMIN', 'VIEWER')],
         loadComponent: () =>
           import('./features/users/user-list/user-list.component').then((m) => m.UserListComponent),
       },

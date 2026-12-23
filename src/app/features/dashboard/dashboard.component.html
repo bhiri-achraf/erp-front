@@ -1,6 +1,6 @@
 <app-page-header title="Dashboard" description="What needs your attention today." />
 
-@if (isAdmin) {
+@if (seesMoney) {
   @if (money(); as money) {
     <section class="card p-5 sm:p-6" aria-labelledby="sales-title">
       <h2 id="sales-title" class="text-base font-semibold text-stone-900">Sales</h2>
@@ -29,7 +29,8 @@
         empty="No customer is late."
         [rows]="lateInvoices()"
         listLink="/invoices"
-        listLabel="All invoices"
+        [listParams]="money.lateInvoices.count > 0 ? { filter: 'LATE' } : {}"
+        [listLabel]="money.lateInvoices.count > 0 ? 'All late' : 'All invoices'"
       />
       <app-attention-card
         title="Bills to pay"

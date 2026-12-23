@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angu
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { errorMessage } from '../../core/auth/api-error';
+import { DEMO_ACCOUNT } from '../../core/auth/demo-account';
 import { AuthService } from '../../core/auth/auth.service';
 
 @Component({
@@ -18,9 +19,11 @@ export class LoginComponent {
   readonly returnUrl = input<string>();
 
   protected readonly form = inject(NonNullableFormBuilder).group({
-    email: ['', [Validators.required, Validators.email]],
-    password: ['', Validators.required],
+    // filled with the demo account, so a visitor only clicks "Log in"
+    email: [DEMO_ACCOUNT.email, [Validators.required, Validators.email]],
+    password: [DEMO_ACCOUNT.password, Validators.required],
   });
+  protected readonly demo = DEMO_ACCOUNT;
   protected readonly loading = signal(false);
   protected readonly error = signal<string | null>(null);
 

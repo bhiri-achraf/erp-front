@@ -10,6 +10,11 @@ import { DeliverySummary } from './deliveries.api';
 
 export type SalesStatus = 'DRAFT' | 'CONFIRMED' | 'PARTIALLY_DELIVERED' | 'DELIVERED' | 'CANCELLED';
 
+export interface SalesOrderFilters {
+  search: string;
+  status: SalesStatus | '';
+}
+
 // one row of the list
 export interface SalesOrderSummary {
   id: number;
@@ -86,7 +91,7 @@ export function linesToInvoice(order: SalesOrder): SalesOrderLine[] {
 export class SalesOrdersApi {
   private readonly http = inject(HttpClient);
 
-  findAll(query: PageQuery): Observable<Page<SalesOrderSummary>> {
+  findAll(query: PageQuery & SalesOrderFilters): Observable<Page<SalesOrderSummary>> {
     return this.http.get<Page<SalesOrderSummary>>('/api/sales-orders', {
       params: toParams(query),
     });

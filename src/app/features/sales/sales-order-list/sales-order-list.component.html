@@ -6,7 +6,21 @@
   }
 </app-page-header>
 
-<app-data-table [state]="table" [columns]="columns" emptyText="No sales orders yet.">
+<app-list-filters
+  [search]="search()"
+  placeholder="Search a number or a customer"
+  [choice]="status()"
+  choiceName="status"
+  choiceLabel="Status"
+  allLabel="All statuses"
+  [choices]="statuses"
+/>
+
+<app-data-table
+  [state]="table"
+  [columns]="columns"
+  [emptyText]="search() || status() ? 'No order matches.' : 'No sales orders yet.'"
+>
   <ng-template appCell="number" [appCellOf]="table" let-order>
     <a [routerLink]="['/sales-orders', order.id]" class="link whitespace-nowrap">{{
       order.number

@@ -1,7 +1,7 @@
 // The same shapes as the Java records in the backend
 
 export type UserRole =
-  'ADMIN' | 'MANAGER' | 'ACCOUNTANT' | 'SALES' | 'PURCHASING' | 'WAREHOUSE' | 'EMPLOYEE';
+  'ADMIN' | 'MANAGER' | 'ACCOUNTANT' | 'SALES' | 'PURCHASING' | 'WAREHOUSE' | 'EMPLOYEE' | 'VIEWER';
 
 export interface LoginRequest {
   email: string;

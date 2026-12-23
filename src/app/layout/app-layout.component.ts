@@ -45,7 +45,8 @@ export class AppLayoutComponent {
   // without the links this user's roles don't allow
   protected readonly menu = computed(() => {
     const roles = this.auth.roles();
-    const allowed = (link: { role?: UserRole }) => !link.role || roles.includes(link.role);
+    const allowed = (link: { roles?: UserRole[] }) =>
+      !link.roles || link.roles.some((role) => roles.includes(role));
     return MENU.map((section) => ({
       ...section,
       items: section.items
@@ -66,6 +67,7 @@ export class AppLayoutComponent {
   private readonly openGroups = signal<Set<string>>(new Set());
 
   protected readonly user = this.auth.user;
+  protected readonly readOnly = this.auth.readOnly;
   protected readonly displayName = computed(() => this.user()?.fullName || 'Guest');
   protected readonly initials = computed(() =>
     this.displayName()

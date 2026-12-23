@@ -1,5 +1,6 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { AuthService } from '../../../core/auth/auth.service';
 import { PageHeaderComponent } from '../../../shared/components/page-header.component';
 import { IconComponent } from '../../../shared/icon/icon.component';
 import { CellDirective } from '../../../shared/table/cell.directive';
@@ -27,6 +28,8 @@ import { TerminateDialogComponent } from '../terminate-dialog/terminate-dialog.c
 })
 export class EmployeeListComponent {
   private readonly api = inject(EmployeesApi);
+  private readonly auth = inject(AuthService);
+  protected readonly isAdmin = computed(() => this.auth.roles().includes('ADMIN'));
 
   protected readonly notice = signal<string | null>(null);
 
@@ -44,7 +47,7 @@ export class EmployeeListComponent {
     { key: 'managerName', label: 'Manager', class: 'max-xl:hidden' },
     { key: 'hireDate', label: 'Hired', sortable: true, class: 'max-xl:hidden' },
     { key: 'status', label: 'Status', class: 'max-sm:hidden' },
-    { key: 'actions', label: 'Actions' },
+    ...(this.isAdmin() ? [{ key: 'actions', label: 'Actions' }] : []),
   ];
 
   protected edit(what: Employee | 'new'): void {

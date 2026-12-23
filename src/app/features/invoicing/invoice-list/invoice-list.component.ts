@@ -1,13 +1,30 @@
 import { DatePipe, DecimalPipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { PageHeaderComponent } from '../../../shared/components/page-header.component';
 import { CellDirective } from '../../../shared/table/cell.directive';
 import { DataTableComponent } from '../../../shared/table/data-table.component';
+import {
+  Choice,
+  ListFiltersComponent,
+  textParam,
+} from '../../../shared/table/list-filters.component';
 import { TableState } from '../../../shared/table/table-state';
 import { TableColumn } from '../../../shared/table/table.models';
 import { InvoiceStatusComponent } from '../invoice-status.component';
-import { CustomerInvoiceSummary, CustomerInvoicesApi } from '../customer-invoices.api';
+import {
+  CustomerInvoiceSummary,
+  CustomerInvoicesApi,
+  InvoiceFilter,
+  InvoiceFilters,
+} from '../customer-invoices.api';
+
+const FILTERS: (Choice & { value: InvoiceFilter })[] = [
+  { value: 'OPEN', label: 'Open' },
+  { value: 'LATE', label: 'Late' },
+  { value: 'SETTLED', label: 'Settled' },
+  { value: 'TO_REFUND', label: 'To refund' },
+];
 
 @Component({
   selector: 'app-invoice-list',
@@ -17,6 +34,7 @@ import { CustomerInvoiceSummary, CustomerInvoicesApi } from '../customer-invoice
     RouterLink,
     PageHeaderComponent,
     DataTableComponent,
+    ListFiltersComponent,
     CellDirective,
     InvoiceStatusComponent,
   ],
@@ -27,8 +45,18 @@ import { CustomerInvoiceSummary, CustomerInvoicesApi } from '../customer-invoice
 export class InvoiceListComponent {
   private readonly api = inject(CustomerInvoicesApi);
 
-  protected readonly table = new TableState<CustomerInvoiceSummary>((query) =>
-    this.api.findAll(query),
+  // ?search=client&filter=LATE in the address
+  readonly search = input('', { transform: textParam });
+  // someone can write anything in the address: we only keep what we know
+  readonly filter = input('', {
+    transform: (value: string | undefined) =>
+      FILTERS.find((choice) => choice.value === value)?.value ?? '',
+  });
+  protected readonly filters = FILTERS;
+
+  protected readonly table = new TableState<CustomerInvoiceSummary, InvoiceFilters>(
+    (query) => this.api.findAll(query),
+    () => ({ search: this.search(), filter: this.filter() }),
   );
 
   // sortable: only the names listed in SORTABLE in CustomerInvoiceService.java

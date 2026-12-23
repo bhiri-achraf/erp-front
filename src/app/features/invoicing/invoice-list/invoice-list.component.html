@@ -5,7 +5,21 @@
   <a routerLink="/sales-orders" class="btn-secondary">Sales orders</a>
 </app-page-header>
 
-<app-data-table [state]="table" [columns]="columns" emptyText="No invoices yet.">
+<app-list-filters
+  [search]="search()"
+  placeholder="Search a number or a customer"
+  [choice]="filter()"
+  choiceName="filter"
+  choiceLabel="Show"
+  allLabel="All invoices"
+  [choices]="filters"
+/>
+
+<app-data-table
+  [state]="table"
+  [columns]="columns"
+  [emptyText]="search() || filter() ? 'No invoice matches.' : 'No invoices yet.'"
+>
   <ng-template appCell="number" [appCellOf]="table" let-invoice>
     <a [routerLink]="['/invoices', invoice.id]" class="link whitespace-nowrap">{{
       invoice.number

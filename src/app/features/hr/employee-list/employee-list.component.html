@@ -1,7 +1,9 @@
 <app-page-header title="Employees" description="The people of the company.">
-  <button type="button" class="btn-dark" (click)="edit('new')">
-    <app-icon name="plus" class="size-4" /> Create employee
-  </button>
+  @if (isAdmin()) {
+    <button type="button" class="btn-dark" (click)="edit('new')">
+      <app-icon name="plus" class="size-4" /> Create employee
+    </button>
+  }
 </app-page-header>
 
 @if (notice()) {

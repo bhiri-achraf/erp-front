@@ -9,6 +9,11 @@ const LOOK: Record<SalesStatus, { label: string; color: string }> = {
   CANCELLED: { label: 'Cancelled', color: 'badge-red' },
 };
 
+export const STATUS_CHOICES = Object.entries(LOOK).map(([value, { label }]) => ({
+  value: value as SalesStatus,
+  label,
+}));
+
 @Component({
   selector: 'app-sales-status',
   changeDetection: ChangeDetectionStrategy.OnPush,

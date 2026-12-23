@@ -16,6 +16,9 @@ export class AuthService {
   // the roles inside the token: the same ones the backend checks
   readonly roles = computed<UserRole[]>(() => readToken(this.token())?.roles ?? []);
 
+  // the demo account: sees every page, changes nothing (the backend refuses its writes)
+  readonly readOnly = computed(() => this.roles().includes('VIEWER'));
+
   // the refresh that is running now, shared by every request that waits for it
   private refreshing$: Observable<string> | null = null;
 
